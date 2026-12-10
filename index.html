@@ -4,29 +4,38 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>สวดมนต์คาราโอเกะ (Dhamma Karaoke)</title>
-    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="icon" href="https://knid1515.github.io/Pict_All/Krunid_Logo/krunid-002.png" type="image/png">
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
     <style>
         :root {
-            --bg-color: #fdfbf7;
-            --card-bg: #ffffff;
-            --text-main: #2c251d;
-            --text-unfilled: #9e9182; /* สีตัวอักษรก่อนปาด */
-            --text-muted: #8c7f70;
-            --accent-color: #c88a2b; /* สีตัวอักษรเมื่อปาดผ่าน */
-            --highlight-bg: #fff5e4;
-            --border-color: #e6dfd5;
+            --bg-body: #f8f5f0;
+            --bg-card: #ffffff;
+            --bg-stage: #fffaf0;
+            --bg-active-line: #fef0d5;
+            --text-primary: #2b2118;
+            --text-secondary: #7a6b5d;
+            --text-unfilled: #b5a798;
+            --gold-main: #d48817;
+            --gold-dark: #b06d0c;
+            --gold-light: #fdf3e1;
+            --border-subtle: #e8e0d5;
+            --shadow-card: 0 4px 16px rgba(43, 33, 24, 0.06);
             --font-scale: 1;
         }
 
         [data-theme="dark"] {
-            --bg-color: #161513;
-            --card-bg: #211f1c;
-            --text-main: #f0ebe1;
-            --text-unfilled: #6e685f;
-            --text-muted: #7d776e;
-            --accent-color: #f2b84b;
-            --highlight-bg: #2e2920;
-            --border-color: #36322b;
+            --bg-body: #121110;
+            --bg-card: #1e1c1a;
+            --bg-stage: #181614;
+            --bg-active-line: #2d261b;
+            --text-primary: #f5efe6;
+            --text-secondary: #9e9386;
+            --text-unfilled: #5e564d;
+            --gold-main: #f5b041;
+            --gold-dark: #d69329;
+            --gold-light: #2b2419;
+            --border-subtle: #332e29;
+            --shadow-card: 0 4px 20px rgba(0, 0, 0, 0.4);
         }
 
         * {
@@ -36,158 +45,396 @@
         }
 
         body {
-            font-family: 'Sarabun', sans-serif;
-            background-color: var(--bg-color);
-            color: var(--text-main);
+            font-family: 'Prompt', 'Sarabun', sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-primary);
             transition: background-color 0.3s, color 0.3s;
-            padding-bottom: 140px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
         }
 
-        /* Header & Controls */
+        /* ================= TOP NAVBAR ================= */
         header {
             position: sticky;
             top: 0;
             z-index: 100;
-            background-color: var(--card-bg);
-            border-bottom: 1px solid var(--border-color);
+            background-color: var(--bg-card);
+            border-bottom: 1px solid var(--border-subtle);
             padding: 12px 16px;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            box-shadow: 0 2px 10px rgba(0,0,0,0.04);
         }
 
-        .header-container {
-            max-width: 850px;
+        .nav-inner {
+            max-width: 900px;
             margin: 0 auto;
             display: flex;
-            flex-direction: column;
+            justify-content: space-between;
+            align-items: center;
             gap: 10px;
         }
 
-        .brand-row {
+        .brand {
             display: flex;
-            justify-content: space-between;
             align-items: center;
+            gap: 10px;
+            cursor: pointer;
         }
 
-        .brand-title {
-            font-size: 1.15rem;
+        .brand-icon {
+            width: 38px;
+            height: 38px;
+            background: linear-gradient(135deg, var(--gold-main), var(--gold-dark));
+            color: #fff;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            box-shadow: 0 2px 8px rgba(212, 136, 23, 0.3);
+        }
+
+        .brand-text h1 {
+            font-size: 1.05rem;
             font-weight: 700;
-            color: var(--accent-color);
+            color: var(--text-primary);
+            line-height: 1.2;
+        }
+
+        .brand-text span {
+            font-size: 0.75rem;
+            color: var(--gold-main);
+            font-weight: 500;
+        }
+
+        .nav-actions {
             display: flex;
             align-items: center;
             gap: 6px;
         }
 
-        .brand-subtitle {
-            font-size: 0.85rem;
-            font-weight: 400;
-            color: var(--text-muted);
-        }
-
-        .controls-top-row {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 10px;
-            justify-content: space-between;
-            align-items: center;
-        }
-
-        select, button, label.file-btn {
-            font-family: 'Sarabun', sans-serif;
-            padding: 8px 12px;
+        .btn-icon {
+            background-color: var(--bg-body);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-primary);
+            padding: 7px 11px;
             border-radius: 8px;
-            border: 1px solid var(--border-color);
-            background-color: var(--bg-color);
-            color: var(--text-main);
-            font-size: 14px;
+            font-family: inherit;
+            font-size: 0.85rem;
+            font-weight: 500;
             cursor: pointer;
             transition: all 0.2s;
-        }
-
-        select {
-            font-weight: 600;
-            flex-grow: 1;
-            max-width: 420px;
-        }
-
-        button:hover, label.file-btn:hover {
-            border-color: var(--accent-color);
-        }
-
-        .toolbar {
-            display: flex;
-            gap: 6px;
+            display: inline-flex;
             align-items: center;
+            gap: 4px;
         }
 
-        /* Main Lyrics Area */
-        main {
-            max-width: 850px;
-            margin: 24px auto;
-            padding: 0 16px;
+        .btn-icon:hover {
+            border-color: var(--gold-main);
+            color: var(--gold-main);
         }
 
-        .chant-title {
-            text-align: center;
-            color: var(--accent-color);
+        .btn-icon.active-tool {
+            background-color: var(--gold-main);
+            color: #fff;
+            border-color: var(--gold-main);
+        }
+
+        /* ================= HOME VIEW (CHANT CARDS) ================= */
+        .container {
+            max-width: 900px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 20px 16px;
+            flex-grow: 1;
+        }
+
+        .hero-banner {
+            background: linear-gradient(135deg, #2c2117, #4a3520);
+            color: #fff;
+            border-radius: 16px;
+            padding: 22px 24px;
             margin-bottom: 24px;
-            font-size: calc(1.6rem * var(--font-scale));
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+            box-shadow: 0 8px 24px rgba(44, 33, 23, 0.15);
         }
 
-        .lyrics-container {
+        .hero-banner h2 {
+            font-size: 1.35rem;
+            color: #f8c471;
+            margin-bottom: 4px;
+        }
+
+        .hero-banner p {
+            font-size: 0.9rem;
+            color: #e5d8c8;
+            font-weight: 300;
+        }
+
+        .section-heading {
+            font-size: 1.05rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-bottom: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .chant-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 14px;
+        }
+
+        .chant-card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: 14px;
+            padding: 16px;
+            box-shadow: var(--shadow-card);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 14px;
+            transition: transform 0.2s, border-color 0.2s;
+            cursor: pointer;
+        }
+
+        .chant-card:hover {
+            transform: translateY(-3px);
+            border-color: var(--gold-main);
+        }
+
+        .card-top {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+        }
+
+        .card-num {
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            background-color: var(--gold-light);
+            color: var(--gold-main);
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            font-size: 0.95rem;
+        }
+
+        .card-info h3 {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 4px;
+            line-height: 1.4;
+        }
+
+        .card-meta {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            display: flex;
+            gap: 10px;
+        }
+
+        .card-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 10px;
+            border-top: 1px solid var(--border-subtle);
+        }
+
+        .tag-badge {
+            font-size: 0.75rem;
+            padding: 3px 8px;
+            border-radius: 6px;
+            background-color: var(--bg-body);
+            color: var(--text-secondary);
+        }
+
+        .btn-chant-start {
+            background: linear-gradient(135deg, var(--gold-main), var(--gold-dark));
+            color: #fff;
+            border: none;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-family: inherit;
+            font-size: 0.82rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        /* ================= KARAOKE PLAYER VIEW ================= */
+        #playerView {
+            display: none;
+            padding-bottom: 155px;
+        }
+
+        .player-top-bar {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 16px;
+            background-color: var(--bg-card);
+            padding: 10px 14px;
+            border-radius: 12px;
+            border: 1px solid var(--border-subtle);
+        }
+
+        .stage-header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .stage-header h2 {
+            font-size: calc(1.45rem * var(--font-scale));
+            color: var(--gold-main);
+            font-weight: 700;
+        }
+
+        .stage-header p {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            margin-top: 4px;
+        }
+
+        /* Sync Panel (ซ่อนอยู่จนกว่าจะกดเปิดโหมดซิงค์) */
+        .sync-panel {
+            display: none;
+            background-color: var(--bg-card);
+            border: 2px solid var(--gold-main);
+            border-radius: 12px;
+            padding: 14px;
+            margin-bottom: 18px;
+            text-align: center;
+        }
+
+        .sync-panel.open {
+            display: block;
+        }
+
+        .sync-panel h4 {
+            color: var(--gold-main);
+            margin-bottom: 6px;
+            font-size: 0.95rem;
+        }
+
+        .sync-panel p {
+            font-size: 0.82rem;
+            color: var(--text-secondary);
+            margin-bottom: 12px;
+        }
+
+        .sync-actions {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .btn-tap-sync {
+            background-color: #e74c3c;
+            color: #fff;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 10px;
+            font-family: inherit;
+            font-weight: 600;
+            font-size: 0.95rem;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(231, 76, 60, 0.3);
+        }
+
+        .btn-tap-sync:active {
+            transform: scale(0.96);
+        }
+
+        /* Lyrics Stage */
+        .lyrics-stage {
             display: flex;
             flex-direction: column;
             gap: 14px;
         }
 
-        .section-divider {
-            text-align: center;
-            font-weight: 700;
-            color: var(--accent-color);
-            background-color: var(--highlight-bg);
-            padding: 8px 16px;
+        .section-pill {
+            align-self: center;
+            background-color: var(--gold-light);
+            color: var(--gold-main);
+            border: 1px solid var(--gold-main);
+            padding: 6px 18px;
             border-radius: 20px;
-            margin-top: 12px;
-            font-size: calc(1.05rem * var(--font-scale));
-            border: 1px dashed var(--accent-color);
+            font-size: calc(0.95rem * var(--font-scale));
+            font-weight: 600;
+            margin-top: 10px;
         }
 
-        .lyric-line {
+        .k-line {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: 14px;
             padding: 16px 20px;
-            border-radius: 12px;
-            background-color: var(--card-bg);
-            border: 1px solid transparent;
             cursor: pointer;
-            transition: transform 0.3s ease, background-color 0.3s ease, border-color 0.3s ease;
+            transition: all 0.25s ease;
             opacity: 0.72;
+            position: relative;
         }
 
-        .lyric-line:hover {
+        .k-line:hover {
             opacity: 0.95;
-            border-color: var(--border-color);
+            border-color: var(--gold-main);
         }
 
-        .lyric-line.active {
+        .k-line.active {
             opacity: 1;
-            background-color: var(--highlight-bg);
-            border-color: var(--accent-color);
+            background-color: var(--bg-active-line);
+            border: 2px solid var(--gold-main);
             transform: scale(1.015);
-            box-shadow: 0 4px 15px rgba(200, 138, 43, 0.15);
+            box-shadow: 0 6px 20px rgba(212, 136, 23, 0.14);
         }
 
-        /* เทคนิคปาดเนื้อคาราโอเกะ (Karaoke Wipe Effect) */
-        .pali-text {
-            font-size: calc(1.35rem * var(--font-scale));
+        .k-line.passed {
+            opacity: 0.85;
+        }
+
+        .time-tag {
+            position: absolute;
+            top: 8px;
+            right: 12px;
+            font-size: 0.72rem;
+            color: var(--text-secondary);
+            background-color: var(--bg-body);
+            padding: 2px 6px;
+            border-radius: 4px;
+        }
+
+        .pali-wipe {
+            font-family: 'Sarabun', sans-serif;
+            font-size: calc(1.4rem * var(--font-scale));
             font-weight: 700;
-            line-height: 1.7;
-            color: var(--text-main);
+            line-height: 1.65;
+            color: var(--text-primary);
             display: inline-block;
             --wipe: 0%;
         }
 
-        .lyric-line.active .pali-text {
+        .k-line.active .pali-wipe {
             background-image: linear-gradient(
                 to right,
-                var(--accent-color) var(--wipe),
+                var(--gold-main) var(--wipe),
                 var(--text-unfilled) var(--wipe)
             );
             -webkit-background-clip: text;
@@ -196,73 +443,72 @@
             -webkit-text-fill-color: transparent;
         }
 
-        /* ท่อนที่สวดผ่านไปแล้ว ให้คงสี Accent ไว้ */
-        .lyric-line.passed .pali-text {
-            color: var(--accent-color);
-            opacity: 0.85;
+        .k-line.passed .pali-wipe {
+            color: var(--gold-main);
         }
 
-        .reading-text {
+        .reading-line {
             font-size: calc(1.05rem * var(--font-scale));
-            color: var(--text-muted);
+            color: var(--text-secondary);
             margin-top: 4px;
-            transition: color 0.3s;
         }
 
-        .lyric-line.active .reading-text {
-            color: var(--text-main);
-            font-weight: 600;
+        .k-line.active .reading-line {
+            color: var(--text-primary);
+            font-weight: 500;
         }
 
-        .meaning-text {
-            font-size: calc(0.95rem * var(--font-scale));
-            color: var(--text-muted);
+        .meaning-line {
+            font-size: calc(0.92rem * var(--font-scale));
+            color: var(--text-secondary);
             margin-top: 8px;
             padding-top: 8px;
-            border-top: 1px dashed var(--border-color);
-            font-style: italic;
+            border-top: 1px dashed var(--border-subtle);
         }
 
-        .hide-meaning .meaning-text {
+        .hide-meaning .meaning-line {
             display: none;
         }
 
-        /* Bottom Player Bar */
-        .player-bar {
+        /* ================= BOTTOM DOCK PLAYER ================= */
+        .bottom-dock {
             position: fixed;
             bottom: 0;
             left: 0;
             right: 0;
-            background-color: var(--card-bg);
-            border-top: 1px solid var(--border-color);
+            background-color: var(--bg-card);
+            border-top: 1px solid var(--border-subtle);
             padding: 12px 16px;
-            box-shadow: 0 -4px 15px rgba(0,0,0,0.08);
-            z-index: 100;
+            box-shadow: 0 -4px 20px rgba(0,0,0,0.08);
+            z-index: 120;
+            display: none;
         }
 
-        .player-container {
-            max-width: 850px;
+        .dock-inner {
+            max-width: 900px;
             margin: 0 auto;
             display: flex;
             flex-direction: column;
             gap: 8px;
         }
 
-        .progress-wrapper {
+        .seek-row {
             display: flex;
             align-items: center;
             gap: 10px;
-            font-size: 12px;
-            color: var(--text-muted);
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            font-variant-numeric: tabular-nums;
         }
 
-        input[type="range"] {
+        .seek-row input[type="range"] {
             flex-grow: 1;
-            accent-color: var(--accent-color);
+            accent-color: var(--gold-main);
             cursor: pointer;
+            height: 6px;
         }
 
-        .controls-row {
+        .dock-controls {
             display: flex;
             justify-content: space-between;
             align-items: center;
@@ -270,127 +516,219 @@
             gap: 8px;
         }
 
-        .play-btn {
-            background-color: var(--accent-color);
-            color: #fff;
-            border: none;
-            font-weight: 700;
-            padding: 10px 24px;
-            font-size: 16px;
-            border-radius: 25px;
+        .audio-source-group {
+            display: flex;
+            align-items: center;
+            gap: 6px;
         }
 
-        .play-btn:hover {
-            opacity: 0.9;
-        }
-
-        .mode-badge {
-            font-size: 12px;
-            padding: 4px 8px;
-            border-radius: 6px;
-            background-color: var(--highlight-bg);
-            color: var(--accent-color);
+        .status-pill {
+            font-size: 0.75rem;
+            padding: 4px 10px;
+            border-radius: 20px;
+            background-color: var(--gold-light);
+            color: var(--gold-main);
             font-weight: 600;
         }
 
+        .main-transport {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-play-main {
+            background: linear-gradient(135deg, var(--gold-main), var(--gold-dark));
+            color: #fff;
+            border: none;
+            padding: 9px 24px;
+            border-radius: 25px;
+            font-family: inherit;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(212, 136, 23, 0.3);
+        }
+
+        select.speed-box {
+            background-color: var(--bg-body);
+            color: var(--text-primary);
+            border: 1px solid var(--border-subtle);
+            padding: 6px 8px;
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: 0.82rem;
+        }
+
+        /* Toast Notification */
+        .toast {
+            position: fixed;
+            bottom: 130px;
+            left: 50%;
+            transform: translateX(-50%);
+            background-color: #2b2118;
+            color: #fff;
+            padding: 10px 20px;
+            border-radius: 25px;
+            font-size: 0.85rem;
+            z-index: 999;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s;
+        }
+
+        .toast.show {
+            opacity: 1;
+        }
+
+        /* Footer Credit */
+        footer {
+            text-align: center;
+            padding: 16px;
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+
+        footer a {
+            color: var(--gold-main);
+            text-decoration: none;
+            font-weight: 500;
+        }
+
         @media (max-width: 600px) {
-            select { max-width: 100%; width: 100%; }
-            .controls-top-row { justify-content: center; }
+            .hero-banner { padding: 18px; }
+            .dock-controls { justify-content: center; }
+            .audio-source-group { width: 100%; justify-content: center; }
         }
     </style>
 </head>
 <body>
 
 <header>
-    <div class="header-container">
-        <div class="brand-row">
-            <div class="brand-title">
-                <span>🪷 สวดมนต์คาราโอเกะ</span>
-                <span class="brand-subtitle">| Dhamma Karaoke</span>
-            </div>
-            <div class="toolbar">
-                <button onclick="changeFontSize(-0.15)" title="ลดขนาดตัวอักษร">ก-</button>
-                <button onclick="changeFontSize(0.15)" title="เพิ่มขนาดตัวอักษร">ก+</button>
-                <button onclick="toggleTheme()" id="themeBtn" title="สลับโหมดกลางวัน/กลางคืน">🌙</button>
+    <div class="nav-inner">
+        <div class="brand" onclick="goHome()">
+            <div class="brand-icon">🪷</div>
+            <div class="brand-text">
+                <h1>สวดมนต์คาราโอเกะ</h1>
+                <span>Dhamma Karaoke</span>
             </div>
         </div>
 
-        <div class="controls-top-row">
-            <select id="chantSelect" onchange="loadChant(this.value)"></select>
-            <button onclick="toggleMeaning()" id="meaningBtn">ซ่อนคำแปล</button>
+        <div class="nav-actions">
+            <button class="btn-icon" onclick="changeFontSize(-0.12)" title="ลดขนาดตัวอักษร">ก-</button>
+            <button class="btn-icon" onclick="changeFontSize(0.12)" title="เพิ่มขนาดตัวอักษร">ก+</button>
+            <button class="btn-icon" onclick="toggleTheme()" id="themeBtn" title="สลับโหมดกลางวัน/กลางคืน">🌙</button>
         </div>
     </div>
 </header>
 
-<main>
-    <h1 class="chant-title" id="chantTitle">ชื่อบทสวด</h1>
-    <div class="lyrics-container" id="lyricsContainer"></div>
-</main>
+<!-- ================= หน้าที่ 1: เลือกบทสวดมนต์ (HOME VIEW) ================= -->
+<div class="container" id="homeView">
+    <div class="hero-banner">
+        <div>
+            <h2>ร่วมสวดมนต์ตามจังหวะคาราโอเกะ</h2>
+            <p>เลือกบทสวดด้านล่าง มีระบบปาดสีตัวอักษรพร้อมคำอ่านและคำแปล รองรับทั้งเสียงสวด .mp3 และโหมดจับเวลาอัตโนมัติ</p>
+        </div>
+    </div>
 
-<div class="player-bar">
-    <div class="player-container">
-        <div class="progress-wrapper">
+    <div class="section-heading">📿 เลือกบทสวดมนต์ที่ต้องการ</div>
+    <div class="chant-grid" id="chantGrid"></div>
+</div>
+
+<!-- ================= หน้าที่ 2: หน้าจอสวดมนต์ (PLAYER VIEW) ================= -->
+<div class="container" id="playerView">
+    <div class="player-top-bar">
+        <button class="btn-icon" onclick="goHome()">← กลับหน้ารวม</button>
+        <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+            <button class="btn-icon" onclick="toggleMeaning()" id="meaningBtn">ซ่อนคำแปล</button>
+            <button class="btn-icon" onclick="toggleSyncMode()" id="syncModeBtn">⏱️ ซิงค์เวลา</button>
+        </div>
+    </div>
+
+    <!-- เครื่องมือช่วยตั้งเวลาปาดเนื้อร้อง (ซ่อนไว้เป็นค่าเริ่มต้น) -->
+    <div class="sync-panel" id="syncPanel">
+        <h4>⏱️ เครื่องมือจับเวลาปาดเนื้อ (Timestamp Sync)</h4>
+        <p>กด <b>"เริ่มสวด"</b> (แนะนำให้ใส่ไฟล์เสียง .mp3 ของคุณก่อน) แล้วกดปุ่มสีแดงด้านล่างทุกครั้งที่ขึ้นท่อนใหม่</p>
+        <div class="sync-actions">
+            <button class="btn-tap-sync" onclick="recordNextSync()">👇 เคาะขึ้นท่อนถัดไป (ท่อนที่ <span id="nextSyncNum">1</span>)</button>
+            <button class="btn-icon" onclick="exportSyncedJSON()">📋 คัดลอกโค้ดเวลาที่ตั้งไว้</button>
+        </div>
+    </div>
+
+    <div class="stage-header">
+        <h2 id="stageTitle">ชื่อบทสวด</h2>
+        <p>คลิกที่ท่อนสวดใดก็ได้เพื่อกระโดดไปเริ่มสวดท่อนนั้นทันที</p>
+    </div>
+
+    <div class="lyrics-stage" id="lyricsStage"></div>
+</div>
+
+<!-- แถบควบคุมด้านล่าง (แสดงเฉพาะตอนอยู่ในหน้าสวดมนต์) -->
+<div class="bottom-dock" id="bottomDock">
+    <div class="dock-inner">
+        <div class="seek-row">
             <span id="currentTimeDisplay">00:00</span>
             <input type="range" id="seekBar" value="0" min="0" max="100" step="0.05" oninput="seekTo(this.value)">
             <span id="durationDisplay">00:00</span>
         </div>
-        
-        <div class="controls-row">
-            <div style="display: flex; align-items: center; gap: 8px;">
-                <span class="mode-badge" id="modeBadge">โหมดจับเวลาอัตโนมัติ</span>
-                <label class="file-btn" title="เลือกไฟล์เสียง .mp3 จากเครื่องเพื่อเล่นคู่กับบทสวด">
-                    🎵 ใส่ไฟล์เสียง (.mp3)
+
+        <div class="dock-controls">
+            <div class="audio-source-group">
+                <span class="status-pill" id="modeBadge">จับเวลาอัตโนมัติ</span>
+                <label class="btn-icon" title="เลือกไฟล์เสียง .mp3 จากเครื่อง">
+                    🎵 ใส่เสียง (.mp3)
                     <input type="file" id="audioUpload" accept="audio/*" style="display: none;" onchange="handleAudioUpload(event)">
                 </label>
             </div>
 
-            <div style="display: flex; align-items: center; gap: 8px;">
-                <button onclick="resetChant()">↺ เริ่มใหม่</button>
-                <button class="play-btn" id="playPauseBtn" onclick="togglePlay()">▶ เริ่มสวด</button>
+            <div class="main-transport">
+                <button class="btn-icon" onclick="resetChant()">↺ เริ่มใหม่</button>
+                <button class="btn-play-main" id="playPauseBtn" onclick="togglePlay()">▶ เริ่มสวด</button>
             </div>
 
             <div>
-                <select id="speedSelect" onchange="changeSpeed(this.value)" style="max-width: 95px;">
-                    <option value="0.75">ช้า (0.75x)</option>
-                    <option value="1" selected>ปกติ (1.0x)</option>
-                    <option value="1.25">เร็ว (1.25x)</option>
-                    <option value="1.5">เร็วมาก (1.5x)</option>
+                <select class="speed-box" id="speedSelect" onchange="changeSpeed(this.value)">
+                    <option value="0.75">0.75x</option>
+                    <option value="1" selected>1.0x</option>
+                    <option value="1.25">1.25x</option>
+                    <option value="1.5">1.5x</option>
                 </select>
             </div>
         </div>
     </div>
 </div>
 
+<div class="toast" id="toastMsg">แจ้งเตือน</div>
+
+<footer>
+    พัฒนาเพื่อการศึกษาและการปฏิบัติธรรม | <a href="https://krunidblogger.blogspot.com/" target="_blank">Krunid ICT</a>
+</footer>
+
 <audio id="audioPlayer"></audio>
 
 <script>
     /**
      * =========================================================================
-     * ฐานข้อมูลบทสวดมนต์
-     * - section: หัวข้อคั่นช่วงบทสวด (ใส่เฉพาะบรรทัดแรกของหมวดนั้น)
-     * - time: วินาทีที่เริ่มปาดเนื้อท่อนนั้นๆ
-     * - audioUrl: ใส่ชื่อไฟล์ .mp3 ที่อัปโหลดไว้ใน GitHub เช่น "friday_chant.mp3"
+     * ฐานข้อมูลบทสวดมนต์ (สามารถแก้ไขเวลา time หรือใส่ไฟล์เสียง audioUrl ได้)
      * =========================================================================
      */
     const CHANTS_DATA = [
         {
             id: "student_friday",
-            title: "บทสวดมนต์ไหว้พระประจำสัปดาห์ (วันศุกร์) สำหรับนักเรียน",
+            title: "บทสวดมนต์ไหว้พระประจำสัปดาห์ (วันศุกร์)",
+            category: "สำหรับนักเรียน",
             audioUrl: "", 
             duration: 245,
             lines: [
-                // 1. บูชาพระรัตนตรัย
                 { section: "๑. คำบูชาพระรัตนตรัย", time: 0, pali: "อะระหัง สัมมาสัมพุทโธ ภะคะวา พุทธัง ภะคะวันตัง อะภิวาเทมิ (กราบ)", reading: "อะ-ระ-หัง สัม-มา-สัม-พุด-โธ พะ-คะ-วา พุด-ทัง พะ-คะ-วัน-ตัง อะ-พิ-วา-เท-มิ", meaning: "พระผู้มีพระภาคเจ้า เป็นพระอรหันต์ ดับเพลิงกิเลสเพลิงทุกข์สิ้นเชิง ตรัสรู้ชอบได้โดยพระองค์เอง ข้าพเจ้าขออภิวาทพระผู้มีพระภาคเจ้า ผู้รู้ ผู้ตื่น ผู้เบิกบาน" },
                 { time: 11, pali: "สวากขาโต ภะคะวะตา ธัมโม ธัมมัง นะมัสสามิ (กราบ)", reading: "สะ-หวาก-ขา-โต พะ-คะ-วะ-ตา ทำ-โม ทำ-มัง นะ-มัด-สา-มิ", meaning: "พระธรรม เป็นธรรมที่พระผู้มีพระภาคเจ้า ตรัสไว้ดีแล้ว ข้าพเจ้าขอนมัสการพระธรรม" },
                 { time: 20, pali: "สุปะฏิปันโน ภะคะวะโต สาวะกะสังโฆ สังฆัง นะมามิ (กราบ)", reading: "สุ-ปะ-ติ-ปัน-โน พะ-คะ-วะ-โต สา-วะ-กะ-สัง-โฆ สัง-ฆัง นะ-มา-มิ", meaning: "พระสงฆ์สาวกของพระผู้มีพระภาคเจ้า ปฏิบัติดีแล้ว ข้าพเจ้าขอนอบน้อมพระสงฆ์" },
 
-                // 2. นมัสการพระพุทธเจ้า
                 { section: "๒. คำนมัสการพระพุทธเจ้า (นะโม ๓ จบ)", time: 29, pali: "(หัวหน้านำ) นะโม ตัสสะ ภะคะวะโต (รับพร้อมกัน) อะระหะโต สัมมาสัมพุทธัสสะ", reading: "นะ-โม ตัด-สะ พะ-คะ-วะ-โต อะ-ระ-หะ-โต สัม-มา-สัม-พุด-ทัด-สะ", meaning: "ขอนอบน้อมแด่พระผู้มีพระภาคเจ้า พระองค์นั้น ซึ่งเป็นผู้ไกลจากกิเลส ตรัสรู้ชอบได้โดยพระองค์เอง (จบที่ ๑)" },
                 { time: 37, pali: "นะโม ตัสสะ ภะคะวะโต อะระหะโต สัมมาสัมพุทธัสสะ", reading: "นะ-โม ตัด-สะ พะ-คะ-วะ-โต อะ-ระ-หะ-โต สัม-มา-สัม-พุด-ทัด-สะ", meaning: "ขอนอบน้อมแด่พระผู้มีพระภาคเจ้า พระองค์นั้น ซึ่งเป็นผู้ไกลจากกิเลส ตรัสรู้ชอบได้โดยพระองค์เอง (จบที่ ๒)" },
                 { time: 45, pali: "นะโม ตัสสะ ภะคะวะโต อะระหะโต สัมมาสัมพุทธัสสะ", reading: "นะ-โม ตัด-สะ พะ-คะ-วะ-โต อะ-ระ-หะ-โต สัม-มา-สัม-พุด-ทัด-สะ", meaning: "ขอนอบน้อมแด่พระผู้มีพระภาคเจ้า พระองค์นั้น ซึ่งเป็นผู้ไกลจากกิเลส ตรัสรู้ชอบได้โดยพระองค์เอง (จบที่ ๓)" },
 
-                // 3. บทสวดพระพุทธคุณ + สรภัญญะ
-                { section: "๓. บทสวดพระพุทธคุณ (ทำนองสังโยค และสรภัญญะ)", time: 53, pali: "(หัวหน้านำ) อิติปิ โส ภะคะวา (รับพร้อมกัน) อะระหัง สัมมาสัมพุทโธ", reading: "อิ-ติ-ปิ โส พะ-คะ-วา อะ-ระ-หัง สัม-มา-สัม-พุด-โธ", meaning: "เพราะเหตุอย่างนี้ พระผู้มีพระภาคเจ้านั้น เป็นผู้ไกลจากกิเลส เป็นผู้ตรัสรู้ชอบได้โดยพระองค์เอง" },
+                { section: "๓. บทสวดพระพุทธคุณ (สังโยค และสรภัญญะ)", time: 53, pali: "(หัวหน้านำ) อิติปิ โส ภะคะวา (รับพร้อมกัน) อะระหัง สัมมาสัมพุทโธ", reading: "อิ-ติ-ปิ โส พะ-คะ-วา อะ-ระ-หัง สัม-มา-สัม-พุด-โธ", meaning: "เพราะเหตุอย่างนี้ พระผู้มีพระภาคเจ้านั้น เป็นผู้ไกลจากกิเลส เป็นผู้ตรัสรู้ชอบได้โดยพระองค์เอง" },
                 { time: 61, pali: "วิชชาจะระณะสัมปันโน สุคะโต โลกะวิทู", reading: "วิด-ชา-จะ-ระ-นะ-สัม-ปัน-โน สุ-คะ-โต โล-กะ-วิ-ทู", meaning: "เป็นผู้ถึงพร้อมด้วยวิชชาและจรณะ เป็นผู้ไปแล้วด้วยดี เป็นผู้รู้โลกอย่างแจ่มแจ้ง" },
                 { time: 68, pali: "อะนุตตะโร ปุริสะทัมมะสาระถิ สัตถา เทวะมะนุสสานัง พุทโธ ภะคะวาติฯ", reading: "อะ-นุด-ตะ-โร ปุ-ริ-สะ-ทำ-มะ-สา-ระ-ถิ สัด-ถา เท-วะ-มะ-นุด-สา-นัง พุด-โธ พะ-คะ-วา-ติ", meaning: "เป็นผู้สามารถฝึกบุรุษที่สมควรฝึกได้อย่างไม่มีใครยิ่งกว่า เป็นครูผู้สอนของเทวดาและมนุษย์ทั้งหลาย เป็นผู้รู้ ผู้ตื่น ผู้เบิกบาน ด้วยธรรม ดังนี้" },
                 { time: 78, pali: "(ทำนองสรภัญญะ) องค์ใดพระสัมพุทธ สุวิสุทธสันดาน ตัดมูลเกลสมาร บ มิหม่นมิหมองมัว", reading: "อง-ใด-พระ-สัม-พุด สุ-วิ-สุด-ทะ-สัน-ดาน ตัด-มูล-กะ-เลด-มาน บอ-มิ-หม่น-มิ-หมอง-มัว", meaning: "พระสัมมาสัมพุทธเจ้าพระองค์ใด ทรงมีพระสันดานบริสุทธิ์ผุดผ่อง ทรงตัดรากเหง้าของกิเลสมารได้สิ้นเชิง ไม่มีความเศร้าหมอง" },
@@ -398,17 +736,14 @@
                 { time: 105, pali: "องค์ใดประกอบด้วย พระกรุณาดังสาคร โปรดหมู่ประชากร มละโอฆกันดาร", reading: "อง-ใด-ประ-กอบ-ด้วย พระ-กะ-รุ-นา-ดัง-สา-คอน โปรด-หมู่-ประ-ชา-กอน มะ-ละ-โอก-กัน-ดาน", meaning: "พระพุทธองค์ใด ทรงเปี่ยมด้วยพระมหากรุณาธิคุณดุจห้วงมหาสมุทร ทรงโปรดสัตว์โลกให้ข้ามพ้นห้วงกิเลสอันกันดาร" },
                 { time: 118, pali: "ชี้ทางบรรเทาทุกข์ และชี้สุขเกษมศานต์ ชี้ทางพระนฤพาน อันพ้นโศกวิโยคภัย (กราบ)", reading: "ชี้-ทาง-บัน-เทา-ทุก และ-ชี้-สุก-กะ-เสม-สาน ชี้-ทาง-พระ-นะ-รึ-พาน อัน-พ้น-โสก-วิ-โยก-ไพ", meaning: "ทรงชี้แนวทางดับทุกข์และทางแห่งความสุขสงบ ชี้ทางสู่มรรคผลนิพพานอันพ้นจากความโศกและภัยทั้งปวง" },
 
-                // 4. บทสวดพระธรรมคุณ
                 { section: "๔. บทสวดพระธรรมคุณ", time: 132, pali: "(หัวหน้านำ) สวากขาโต (รับพร้อมกัน) ภะคะวะตา ธัมโม สันทิฏฐิโก อะกาลิโก", reading: "สะ-หวาก-ขา-โต พะ-คะ-วะ-ตา ทำ-โม สัน-ทิด-ถิ-โก อะ-กา-ลิ-โก", meaning: "พระธรรมเป็นสิ่งที่พระผู้มีพระภาคเจ้าตรัสไว้ดีแล้ว เป็นสิ่งที่ผู้ปฏิบัติพึงเห็นได้ด้วยตนเอง ไม่จำกัดกาล" },
                 { time: 142, pali: "เอหิปัสสิโก โอปะนะยิโก ปัจจัตตัง เวทิตัพโพ วิญญูฮีติฯ (กราบ)", reading: "เอ-หิ-ปัด-สิ-โก โอ-ปะ-นะ-ยิ-โก ปัด-จัด-ตัง เว-ทิ-ตับ-โพ วิน-ยู-ฮี-ติ", meaning: "เป็นสิ่งที่ควรกล่าวกะผู้อื่นว่าท่านจงมาดูเถิด ควรน้อมเข้ามาใส่ตัว ผู้รู้ก็รู้ได้เฉพาะตน ดังนี้" },
 
-                // 5. บทสวดพระสังฆคุณ
                 { section: "๕. บทสวดพระสังฆคุณ", time: 152, pali: "(หัวหน้านำ) สุปะฏิปันโน (รับพร้อมกัน) ภะคะวะโต สาวะกะสังโฆ อุชุปะฏิปันโน ภะคะวะโต สาวะกะสังโฆ", reading: "สุ-ปะ-ติ-ปัน-โน พะ-คะ-วะ-โต สา-วะ-กะ-สัง-โฆ อุ-ชุ-ปะ-ติ-ปัน-โน พะ-คะ-วะ-โต สา-วะ-กะ-สัง-โฆ", meaning: "พระสงฆ์สาวกของพระผู้มีพระภาคเจ้า ปฏิบัติดีแล้ว ปฏิบัติตรงแล้ว" },
                 { time: 162, pali: "ญายะปะฏิปันโน ภะคะวะโต สาวะกะสังโฆ สามีจิปะฏิปันโน ภะคะวะโต สาวะกะสังโฆ", reading: "ยา-ยะ-ปะ-ติ-ปัน-โน พะ-คะ-วะ-โต สา-วะ-กะ-สัง-โฆ สา-มี-จิ-ปะ-ติ-ปัน-โน พะ-คะ-วะ-โต สา-วะ-กะ-สัง-โฆ", meaning: "ปฏิบัติเพื่อรู้ธรรมเป็นเครื่องออกจากทุกข์ ปฏิบัติสมควรแล้ว" },
                 { time: 172, pali: "ยะทิทัง จัตตาริ ปุริสะยุคานิ อัฏฐะ ปุริสะปุคคะลา เอสะ ภะคะวะโต สาวะกะสังโฆ", reading: "ยะ-ทิ-ทัง จัด-ตา-ริ ปุ-ริ-สะ-ยุ-คา-นิ อัด-ถะ ปุ-ริ-สะ-ปุก-คะ-ลา เอ-สะ พะ-คะ-วะ-โต สา-วะ-กะ-สัง-โฆ", meaning: "ได้แก่บุคคลเหล่านี้คือ คู่แห่งบุรุษ ๔ คู่ นับเรียงตัวบุรุษได้ ๘ บุรุษ นั่นแหละพระสงฆ์สาวกของพระผู้มีพระภาคเจ้า" },
                 { time: 183, pali: "อาหุเนยโย ปาหุเนยโย ทักขิเณยโย อัญชะลีกะระณีโย อะนุตตะรัง ปุญญักเขตตัง โลกัสสาติฯ (กราบ)", reading: "อา-หุ-เนย-โย ปา-หุ-เนย-โย ทัก-ขิ-เนย-โย อัน-ชะ-ลี-กะ-ระ-นี-โย อะ-นุด-ตะ-รัง ปุน-ยัก-เขต-ตัง โล-กัด-สา-ติ", meaning: "เป็นผู้ควรแก่สักการะที่เขานำมาบูชา ควรแก่การต้อนรับ ควรแก่ทักษิณาทาน ควรแก่การทำอัญชลี เป็นนาบุญของโลกไม่มีนาบุญอื่นยิ่งกว่า ดังนี้" },
 
-                // 6. บทแผ่เมตตาให้ตนเองและสรรพสัตว์
                 { section: "๖. บทแผ่เมตตา", time: 196, pali: "อะหัง สุขิโต โหมิ ขอให้ข้าพเจ้าจงมีความสุข นิททุกโข โหมิ ปราศจากความทุกข์", reading: "อะ-หัง สุ-ขิ-โต โห-มิ / นิด-ทุก-โข โห-มิ", meaning: "แผ่เมตตาให้แก่ตนเอง พ้นจากเวรภัยและอุปสรรคทั้งปวง" },
                 { time: 208, pali: "สัพเพ สัตตา สัตว์ทั้งหลายที่เป็นเพื่อนทุกข์ เกิด แก่ เจ็บ ตาย ด้วยกันทั้งหมดทั้งสิ้น", reading: "สับ-เพ สัด-ตา", meaning: "แผ่เมตตาจิตไปยังสรรพสัตว์ทั้งหลายทั่วสากลโลก" },
                 { time: 219, pali: "อะเวรา โหนตุ จงเป็นสุขเป็นสุขเถิด อย่าได้มีเวรแก่กันและกันเลย", reading: "อะ-เว-รา โหน-ตุ", meaning: "ขอให้ปราศจากการจองเวรเบียดเบียนซึ่งกันและกัน" },
@@ -418,7 +753,8 @@
         },
         {
             id: "ratanattaya",
-            title: "คำบูชาพระรัตนตรัย และกราบพระรัตนตรัย (แบบย่อ)",
+            title: "คำบูชาพระรัตนตรัย และกราบพระรัตนตรัย",
+            category: "บทสวดพื้นฐาน",
             audioUrl: "", 
             duration: 39,
             lines: [
@@ -436,6 +772,7 @@
         {
             id: "sila5",
             title: "คำสมาทานศีล ๕",
+            category: "บทสวดพื้นฐาน",
             audioUrl: "",
             duration: 30,
             lines: [
@@ -448,6 +785,7 @@
         }
     ];
 
+    let currentChantIndex = 0;
     let currentChant = CHANTS_DATA[0];
     let isPlaying = false;
     let useAudioFile = false;
@@ -456,6 +794,8 @@
     let playbackSpeed = 1.0;
     let fontScale = 1.0;
     let activeLineIndex = -1;
+    let isSyncMode = false;
+    let syncPointer = 0;
 
     const audioPlayer = document.getElementById('audioPlayer');
     const seekBar = document.getElementById('seekBar');
@@ -464,15 +804,52 @@
     const durationDisplay = document.getElementById('durationDisplay');
     const modeBadge = document.getElementById('modeBadge');
 
-    function init() {
-        const select = document.getElementById('chantSelect');
+    // สร้างการ์ดบทสวดในหน้าแรก
+    function renderHomeCards() {
+        const grid = document.getElementById('chantGrid');
+        grid.innerHTML = '';
+
         CHANTS_DATA.forEach((chant, index) => {
-            const option = document.createElement('option');
-            option.value = index;
-            option.textContent = chant.title;
-            select.appendChild(option);
+            const card = document.createElement('div');
+            card.className = 'chant-card';
+            card.onclick = () => openChant(index);
+            card.innerHTML = `
+                <div class="card-top">
+                    <div class="card-num">${index + 1}</div>
+                    <div class="card-info">
+                        <h3>${chant.title}</h3>
+                        <div class="card-meta">
+                            <span>⏱ ${formatTime(chant.duration)}</span>
+                            <span>📄 ${chant.lines.length} ท่อน</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-footer">
+                    <span class="tag-badge">${chant.category || 'บทสวดมนต์'}</span>
+                    <button class="btn-chant-start">▶ สวดมนต์</button>
+                </div>
+            `;
+            grid.appendChild(card);
         });
-        loadChant(0);
+    }
+
+    // สลับไปหน้าเล่นคาราโอเกะ
+    function openChant(index) {
+        currentChantIndex = index;
+        document.getElementById('homeView').style.display = 'none';
+        document.getElementById('playerView').style.display = 'block';
+        document.getElementById('bottomDock').style.display = 'block';
+        loadChant(index);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // กลับไปหน้าแรก
+    function goHome() {
+        stopPlayback();
+        document.getElementById('playerView').style.display = 'none';
+        document.getElementById('bottomDock').style.display = 'none';
+        document.getElementById('homeView').style.display = 'block';
+        window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     function loadChant(index) {
@@ -480,40 +857,42 @@
         currentChant = CHANTS_DATA[index];
         simulatedTime = 0;
         activeLineIndex = -1;
+        syncPointer = 0;
+        updateSyncCounter();
 
-        document.getElementById('chantTitle').textContent = currentChant.title;
-        const container = document.getElementById('lyricsContainer');
-        container.innerHTML = '';
+        document.getElementById('stageTitle').textContent = currentChant.title;
+        const stage = document.getElementById('lyricsStage');
+        stage.innerHTML = '';
 
         currentChant.lines.forEach((line, idx) => {
-            // แสดงแถบหัวข้อหมวดบทสวด (ถ้ามี)
             if (line.section) {
                 const secDiv = document.createElement('div');
-                secDiv.className = 'section-divider';
+                secDiv.className = 'section-pill';
                 secDiv.textContent = line.section;
-                container.appendChild(secDiv);
+                stage.appendChild(secDiv);
             }
 
             const div = document.createElement('div');
-            div.className = 'lyric-line';
+            div.className = 'k-line';
             div.id = `line-${idx}`;
             div.onclick = () => jumpToLine(line.time);
             div.innerHTML = `
-                <div class="pali-text" id="pali-${idx}">${line.pali}</div>
-                <div class="reading-text">${line.reading}</div>
-                ${line.meaning ? `<div class="meaning-text">${line.meaning}</div>` : ''}
+                <span class="time-tag" id="ttag-${idx}">${formatTime(line.time)}</span>
+                <div class="pali-wipe" id="pali-${idx}">${line.pali}</div>
+                <div class="reading-line">${line.reading}</div>
+                ${line.meaning ? `<div class="meaning-line">${line.meaning}</div>` : ''}
             `;
-            container.appendChild(div);
+            stage.appendChild(div);
         });
 
         if (currentChant.audioUrl) {
             audioPlayer.src = currentChant.audioUrl;
             useAudioFile = true;
-            modeBadge.textContent = "โหมดไฟล์เสียง (.mp3)";
+            modeBadge.textContent = "เสียง .mp3";
         } else {
             audioPlayer.removeAttribute('src');
             useAudioFile = false;
-            modeBadge.textContent = "โหมดจับเวลาอัตโนมัติ";
+            modeBadge.textContent = "จับเวลาอัตโนมัติ";
             seekBar.max = currentChant.duration;
             durationDisplay.textContent = formatTime(currentChant.duration);
         }
@@ -528,8 +907,9 @@
             const fileURL = URL.createObjectURL(file);
             audioPlayer.src = fileURL;
             useAudioFile = true;
-            modeBadge.textContent = `เสียง: ${file.name.substring(0, 15)}...`;
+            modeBadge.textContent = `🎵 ${file.name.substring(0, 12)}...`;
             resetChant();
+            showToast("นำเข้าไฟล์เสียงเรียบร้อย กดเริ่มสวดได้เลย");
         }
     }
 
@@ -577,29 +957,25 @@
     function pausePlayback() {
         isPlaying = false;
         playPauseBtn.textContent = "▶ สวดต่อ";
-        if (useAudioFile) {
-            audioPlayer.pause();
-        }
+        if (useAudioFile) audioPlayer.pause();
         cancelAnimationFrame(animationFrameId);
     }
 
     function stopPlayback() {
         isPlaying = false;
         playPauseBtn.textContent = "▶ เริ่มสวด";
-        if (useAudioFile) {
-            audioPlayer.pause();
-        }
+        if (useAudioFile) audioPlayer.pause();
         cancelAnimationFrame(animationFrameId);
     }
 
     function resetChant() {
         stopPlayback();
         simulatedTime = 0;
-        if (useAudioFile) {
-            audioPlayer.currentTime = 0;
-        }
+        syncPointer = 0;
+        updateSyncCounter();
+        if (useAudioFile) audioPlayer.currentTime = 0;
         activeLineIndex = -1;
-        document.querySelectorAll('.lyric-line').forEach((el, idx) => {
+        document.querySelectorAll('.k-line').forEach((el, idx) => {
             el.classList.remove('active', 'passed');
             const paliEl = document.getElementById(`pali-${idx}`);
             if (paliEl) paliEl.style.setProperty('--wipe', '0%');
@@ -616,9 +992,7 @@
             simulatedTime = time;
             updateProgressUI(time);
         }
-        if (!isPlaying) {
-            startPlayback();
-        }
+        if (!isPlaying) startPlayback();
     }
 
     function seekTo(val) {
@@ -633,9 +1007,7 @@
 
     function changeSpeed(speed) {
         playbackSpeed = parseFloat(speed);
-        if (useAudioFile) {
-            audioPlayer.playbackRate = playbackSpeed;
-        }
+        if (useAudioFile) audioPlayer.playbackRate = playbackSpeed;
     }
 
     function updateProgressUI(currentTime) {
@@ -688,6 +1060,51 @@
         }
     }
 
+    // ================= เครื่องมือซิงค์เวลา (Timestamp Sync) =================
+    function toggleSyncMode() {
+        isSyncMode = !isSyncMode;
+        const panel = document.getElementById('syncPanel');
+        const btn = document.getElementById('syncModeBtn');
+        panel.classList.toggle('open', isSyncMode);
+        btn.classList.toggle('active-tool', isSyncMode);
+        syncPointer = 0;
+        updateSyncCounter();
+    }
+
+    function updateSyncCounter() {
+        const el = document.getElementById('nextSyncNum');
+        if (el) el.textContent = Math.min(syncPointer + 1, currentChant.lines.length);
+    }
+
+    function recordNextSync() {
+        if (!isPlaying) {
+            showToast("กรุณากด '▶ เริ่มสวด' ก่อนเคาะจังหวะครับ");
+            return;
+        }
+        if (syncPointer < currentChant.lines.length) {
+            const nowTime = useAudioFile ? audioPlayer.currentTime : simulatedTime;
+            const roundedTime = Math.round(nowTime * 10) / 10;
+            currentChant.lines[syncPointer].time = roundedTime;
+            
+            const ttag = document.getElementById(`ttag-${syncPointer}`);
+            if (ttag) ttag.textContent = formatTime(roundedTime);
+
+            showToast(`บันทึกท่อนที่ ${syncPointer + 1} ที่เวลา ${roundedTime} วินาที`);
+            syncPointer++;
+            updateSyncCounter();
+        } else {
+            showToast("บันทึกครบทุกท่อนแล้ว กดคัดลอกโค้ดได้เลย!");
+        }
+    }
+
+    function exportSyncedJSON() {
+        const jsonStr = JSON.stringify(currentChant.lines, null, 4);
+        navigator.clipboard.writeText(jsonStr).then(() => {
+            showToast("คัดลอกข้อมูลเวลา (lines) ลงคลิปบอร์ดแล้ว!");
+        });
+    }
+
+    // Event Listeners
     audioPlayer.addEventListener('loadedmetadata', () => {
         seekBar.max = audioPlayer.duration;
         durationDisplay.textContent = formatTime(audioPlayer.duration);
@@ -710,10 +1127,10 @@
     }
 
     function toggleMeaning() {
-        const container = document.getElementById('lyricsContainer');
+        const stage = document.getElementById('lyricsStage');
         const btn = document.getElementById('meaningBtn');
-        container.classList.toggle('hide-meaning');
-        btn.textContent = container.classList.contains('hide-meaning') ? 'แสดงคำแปล' : 'ซ่อนคำแปล';
+        stage.classList.toggle('hide-meaning');
+        btn.textContent = stage.classList.contains('hide-meaning') ? 'แสดงคำแปล' : 'ซ่อนคำแปล';
     }
 
     function toggleTheme() {
@@ -728,7 +1145,15 @@
         }
     }
 
-    init();
+    function showToast(msg) {
+        const toast = document.getElementById('toastMsg');
+        toast.textContent = msg;
+        toast.classList.add('show');
+        setTimeout(() => toast.classList.remove('show'), 2500);
+    }
+
+    // เริ่มต้นแสดงหน้าการ์ดบทสวด
+    renderHomeCards();
 </script>
 </body>
 </html>
