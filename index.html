@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>สวดมนต์คาราโอเกะ (Buddhist Chanting Karaoke)</title>
+    <title>สวดมนต์คาราโอเกะ (Dhamma Karaoke)</title>
     <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;600;700&display=swap" rel="stylesheet">
     <style>
         :root {
@@ -38,7 +38,7 @@
             background-color: var(--bg-color);
             color: var(--text-main);
             transition: background-color 0.3s, color 0.3s;
-            padding-bottom: 140px; /* เผื่อพื้นที่ให้แถบควบคุมด้านล่าง */
+            padding-bottom: 140px;
         }
 
         /* Header & Controls */
@@ -55,6 +55,33 @@
         .header-container {
             max-width: 800px;
             margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .brand-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .brand-title {
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: var(--accent-color);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .brand-subtitle {
+            font-size: 0.85rem;
+            font-weight: 400;
+            color: var(--text-muted);
+        }
+
+        .controls-top-row {
             display: flex;
             flex-wrap: wrap;
             gap: 10px;
@@ -77,7 +104,7 @@
         select {
             font-weight: 600;
             flex-grow: 1;
-            max-width: 280px;
+            max-width: 340px;
         }
 
         button:hover, label.file-btn:hover {
@@ -231,7 +258,7 @@
 
         @media (max-width: 600px) {
             select { max-width: 100%; width: 100%; }
-            .header-container { justify-content: center; }
+            .controls-top-row { justify-content: center; }
         }
     </style>
 </head>
@@ -239,13 +266,21 @@
 
 <header>
     <div class="header-container">
-        <select id="chantSelect" onchange="loadChant(this.value)"></select>
-        
-        <div class="toolbar">
-            <button onclick="changeFontSize(-0.15)" title="ลดขนาดตัวอักษร">ก-</button>
-            <button onclick="changeFontSize(0.15)" title="เพิ่มขนาดตัวอักษร">ก+</button>
+        <div class="brand-row">
+            <div class="brand-title">
+                <span>🪷 สวดมนต์คาราโอเกะ</span>
+                <span class="brand-subtitle">| Dhamma Karaoke</span>
+            </div>
+            <div class="toolbar">
+                <button onclick="changeFontSize(-0.15)" title="ลดขนาดตัวอักษร">ก-</button>
+                <button onclick="changeFontSize(0.15)" title="เพิ่มขนาดตัวอักษร">ก+</button>
+                <button onclick="toggleTheme()" id="themeBtn" title="สลับโหมดกลางวัน/กลางคืน">🌙</button>
+            </div>
+        </div>
+
+        <div class="controls-top-row">
+            <select id="chantSelect" onchange="loadChant(this.value)"></select>
             <button onclick="toggleMeaning()" id="meaningBtn">ซ่อนคำแปล</button>
-            <button onclick="toggleTheme()" id="themeBtn">🌙</button>
         </div>
     </div>
 </header>
@@ -304,8 +339,8 @@
         {
             id: "ratanattaya",
             title: "คำบูชาพระรัตนตรัย และกราบพระรัตนตรัย",
-            audioUrl: "", // หากอัปโหลดไฟล์เสียงขึ้น GitHub ให้ใส่ชื่อไฟล์ตรงนี้ เช่น "chant1.mp3"
-            duration: 38, // ความยาวรวม (วินาที) สำหรับโหมดจับเวลาอัตโนมัติ
+            audioUrl: "", 
+            duration: 38,
             lines: [
                 { time: 0, pali: "อิมินา สักกาเรนะ พุทธัง อะภิปูชะยามิ", reading: "อิ-มิ-นา สัก-กา-เร-นะ พุด-ทัง อะ-พิ-ปู-ชะ-ยา-มิ", meaning: "ข้าพเจ้าขอบูชาพระพุทธเจ้า ด้วยเครื่องสักการะนี้" },
                 { time: 5, pali: "อิมินา สักกาเรนะ ธัมมัง อะภิปูชะยามิ", reading: "อิ-มิ-นา สัก-กา-เร-นะ ทำ-มัง อะ-พิ-ปู-ชะ-ยา-มิ", meaning: "ข้าพเจ้าขอบูชาพระธรรมเจ้า ด้วยเครื่องสักการะนี้" },
@@ -348,7 +383,6 @@
         }
     ];
 
-    // ตัวแปรควบคุมสถานะ
     let currentChant = CHANTS_DATA[0];
     let isPlaying = false;
     let useAudioFile = false;
@@ -365,7 +399,6 @@
     const durationDisplay = document.getElementById('durationDisplay');
     const modeBadge = document.getElementById('modeBadge');
 
-    // เริ่มต้นทำงานเมื่อโหลดหน้าเว็บ
     function init() {
         const select = document.getElementById('chantSelect');
         CHANTS_DATA.forEach((chant, index) => {
@@ -377,7 +410,6 @@
         loadChant(0);
     }
 
-    // โหลดบทสวดที่เลือก
     function loadChant(index) {
         stopPlayback();
         currentChant = CHANTS_DATA[index];
@@ -401,7 +433,6 @@
             container.appendChild(div);
         });
 
-        // ตรวจสอบว่ามี URL ไฟล์เสียงระบุไว้ในข้อมูลหรือไม่
         if (currentChant.audioUrl) {
             audioPlayer.src = currentChant.audioUrl;
             useAudioFile = true;
@@ -417,7 +448,6 @@
         updateProgressUI(0);
     }
 
-    // จัดการเมื่อผู้ใช้อัปโหลดไฟล์เสียงจากเครื่อง
     function handleAudioUpload(event) {
         const file = event.target.files[0];
         if (file) {
@@ -430,7 +460,6 @@
         }
     }
 
-    // ปุ่มเล่น / หยุดชั่วคราว
     function togglePlay() {
         if (isPlaying) {
             pausePlayback();
@@ -489,7 +518,6 @@
         window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    // กระโดดไปยังท่อนที่คลิก
     function jumpToLine(time) {
         if (useAudioFile) {
             audioPlayer.currentTime = time;
@@ -503,7 +531,6 @@
         }
     }
 
-    // เลื่อนแถบเวลา
     function seekTo(val) {
         const time = parseFloat(val);
         if (useAudioFile) {
@@ -514,7 +541,6 @@
         updateProgressUI(time);
     }
 
-    // ปรับความเร็ว
     function changeSpeed(speed) {
         playbackSpeed = parseFloat(speed);
         if (useAudioFile) {
@@ -522,12 +548,10 @@
         }
     }
 
-    // อัปเดตหน้าจอและไฮไลต์คาราโอเกะตามเวลาปัจจุบัน
     function updateProgressUI(currentTime) {
         seekBar.value = currentTime;
         currentTimeDisplay.textContent = formatTime(currentTime);
 
-        // หาบรรทัดปัจจุบันตาม Timestamp
         let currentIdx = -1;
         for (let i = 0; i < currentChant.lines.length; i++) {
             if (currentTime >= currentChant.lines[i].time) {
@@ -550,7 +574,6 @@
         }
     }
 
-    // Event Listeners สำหรับไฟล์เสียงจริง
     audioPlayer.addEventListener('loadedmetadata', () => {
         seekBar.max = audioPlayer.duration;
         durationDisplay.textContent = formatTime(audioPlayer.duration);
@@ -566,7 +589,6 @@
         resetChant();
     });
 
-    // ฟังก์ชันเสริม UI
     function formatTime(seconds) {
         if (isNaN(seconds)) return "00:00";
         const mins = Math.floor(seconds / 60);
@@ -598,7 +620,6 @@
         }
     }
 
-    // รันโปรแกรม
     init();
 </script>
 </body>
