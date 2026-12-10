@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>สวดมนต์คาราโอเกะ (Buddhist Chanting Karaoke)</title>
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #fdfbf7;
+            --card-bg: #ffffff;
+            --text-main: #2c251d;
+            --text-muted: #8c7f70;
+            --accent-color: #c88a2b;
+            --highlight-bg: #fff5e4;
+            --border-color: #e6dfd5;
+            --font-scale: 1;
+        }
+
+        [data-theme="dark"] {
+            --bg-color: #161513;
+            --card-bg: #211f1c;
+            --text-main: #f0ebe1;
+            --text-muted: #7d776e;
+            --accent-color: #e8b054;
+            --highlight-bg: #2e2920;
+            --border-color: #36322b;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Sarabun', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            transition: background-color 0.3s, color 0.3s;
+            padding-bottom: 140px; /* เผื่อพื้นที่ให้แถบควบคุมด้านล่าง */
+        }
+
+        /* Header & Controls */
+        header {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background-color: var(--card-bg);
+            border-bottom: 1px solid var(--border-color);
+            padding: 12px 16px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        .header-container {
+            max-width: 800px;
+            margin: 0 auto;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        select, button, label.file-btn {
+            font-family: 'Sarabun', sans-serif;
+            padding: 8px 12px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        select {
+            font-weight: 600;
+            flex-grow: 1;
+            max-width: 280px;
+        }
+
+        button:hover, label.file-btn:hover {
+            border-color: var(--accent-color);
+        }
+
+        .toolbar {
+            display: flex;
+            gap: 6px;
+            align-items: center;
+        }
+
+        /* Main Lyrics Area */
+        main {
+            max-width: 800px;
+            margin: 24px auto;
+            padding: 0 16px;
+        }
+
+        .chant-title {
+            text-align: center;
+            color: var(--accent-color);
+            margin-bottom: 24px;
+            font-size: calc(1.6rem * var(--font-scale));
+        }
+
+        .lyrics-container {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .lyric-line {
+            padding: 16px 20px;
+            border-radius: 12px;
+            background-color: var(--card-bg);
+            border: 1px solid transparent;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            opacity: 0.65;
+        }
+
+        .lyric-line:hover {
+            opacity: 0.9;
+            border-color: var(--border-color);
+        }
+
+        .lyric-line.active {
+            opacity: 1;
+            background-color: var(--highlight-bg);
+            border-color: var(--accent-color);
+            transform: scale(1.02);
+            box-shadow: 0 4px 15px rgba(200, 138, 43, 0.15);
+        }
+
+        .pali-text {
+            font-size: calc(1.35rem * var(--font-scale));
+            font-weight: 700;
+            line-height: 1.6;
+            color: var(--text-main);
+        }
+
+        .lyric-line.active .pali-text {
+            color: var(--accent-color);
+        }
+
+        .reading-text {
+            font-size: calc(1.05rem * var(--font-scale));
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+
+        .meaning-text {
+            font-size: calc(0.95rem * var(--font-scale));
+            color: var(--text-muted);
+            margin-top: 8px;
+            padding-top: 8px;
+            border-top: 1px dashed var(--border-color);
+            font-style: italic;
+        }
+
+        .hide-meaning .meaning-text {
+            display: none;
+        }
+
+        /* Bottom Player Bar */
+        .player-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background-color: var(--card-bg);
+            border-top: 1px solid var(--border-color);
+            padding: 12px 16px;
+            box-shadow: 0 -4px 15px rgba(0,0,0,0.08);
+            z-index: 100;
+        }
+
+        .player-container {
+            max-width: 800px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .progress-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        input[type="range"] {
+            flex-grow: 1;
+            accent-color: var(--accent-color);
+            cursor: pointer;
+        }
+
+        .controls-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .play-btn {
+            background-color: var(--accent-color);
+            color: #fff;
+            border: none;
+            font-weight: 700;
+            padding: 10px 24px;
+            font-size: 16px;
+            border-radius: 25px;
+        }
+
+        .play-btn:hover {
+            opacity: 0.9;
+        }
+
+        .mode-badge {
+            font-size: 12px;
+            padding: 4px 8px;
+            border-radius: 6px;
+            background-color: var(--highlight-bg);
+            color: var(--accent-color);
+            font-weight: 600;
+        }
+
+        @media (max-width: 600px) {
+            select { max-width: 100%; width: 100%; }
+            .header-container { justify-content: center; }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="header-container">
+        <select id="chantSelect" onchange="loadChant(this.value)"></select>
+        
+        <div class="toolbar">
+            <button onclick="changeFontSize(-0.15)" title="ลดขนาดตัวอักษร">ก-</button>
+            <button onclick="changeFontSize(0.15)" title="เพิ่มขนาดตัวอักษร">ก+</button>
+            <button onclick="toggleMeaning()" id="meaningBtn">ซ่อนคำแปล</button>
+            <button onclick="toggleTheme()" id="themeBtn">🌙</button>
+        </div>
+    </div>
+</header>
+
+<main>
+    <h1 class="chant-title" id="chantTitle">ชื่อบทสวด</h1>
+    <div class="lyrics-container" id="lyricsContainer"></div>
+</main>
+
+<div class="player-bar">
+    <div class="player-container">
+        <div class="progress-wrapper">
+            <span id="currentTimeDisplay">00:00</span>
+            <input type="range" id="seekBar" value="0" min="0" max="100" step="0.1" oninput="seekTo(this.value)">
+            <span id="durationDisplay">00:00</span>
+        </div>
+        
+        <div class="controls-row">
+            <div style="display: flex; align-items: center; gap: 8px;">
+                <span class="mode-badge" id="modeBadge">โหมดจับเวลาอัตโนมัติ</span>
+                <label class="file-btn" title="เลือกไฟล์เสียง .mp3 จากเครื่องเพื่อเล่นคู่กับบทสวด">
+                    🎵 ใส่ไฟล์เสียง (.mp3)
+                    <input type="file" id="audioUpload" accept="audio/*" style="display: none;" onchange="handleAudioUpload(event)">
+                </label>
+            </div>
+
+            <div style="display: flex; align-items: center; gap: 8px;">
+                <button onclick="resetChant()">↺ เริ่มใหม่</button>
+                <button class="play-btn" id="playPauseBtn" onclick="togglePlay()">▶ เริ่มสวด</button>
+            </div>
+
+            <div>
+                <select id="speedSelect" onchange="changeSpeed(this.value)" style="max-width: 95px;">
+                    <option value="0.75">ช้า (0.75x)</option>
+                    <option value="1" selected>ปกติ (1.0x)</option>
+                    <option value="1.25">เร็ว (1.25x)</option>
+                    <option value="1.5">เร็วมาก (1.5x)</option>
+                </select>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Audio Element สำหรับเล่นไฟล์เสียงจริง -->
+<audio id="audioPlayer"></audio>
+
+<script>
+    /**
+     * =========================================================================
+     * ฐานข้อมูลบทสวดมนต์ (สามารถเพิ่มบทสวด หรือแก้ไขเวลา time ได้ที่นี่)
+     * - time: วินาทีที่เริ่มขึ้นท่อนนั้นๆ
+     * - audioUrl: ใส่ชื่อไฟล์ .mp3 ที่อัปโหลดไว้ใน GitHub เช่น "itipiso.mp3" (ถ้าไม่มีให้ใส่ "")
+     * =========================================================================
+     */
+    const CHANTS_DATA = [
+        {
+            id: "ratanattaya",
+            title: "คำบูชาพระรัตนตรัย และกราบพระรัตนตรัย",
+            audioUrl: "", // หากอัปโหลดไฟล์เสียงขึ้น GitHub ให้ใส่ชื่อไฟล์ตรงนี้ เช่น "chant1.mp3"
+            duration: 38, // ความยาวรวม (วินาที) สำหรับโหมดจับเวลาอัตโนมัติ
+            lines: [
+                { time: 0, pali: "อิมินา สักกาเรนะ พุทธัง อะภิปูชะยามิ", reading: "อิ-มิ-นา สัก-กา-เร-นะ พุด-ทัง อะ-พิ-ปู-ชะ-ยา-มิ", meaning: "ข้าพเจ้าขอบูชาพระพุทธเจ้า ด้วยเครื่องสักการะนี้" },
+                { time: 5, pali: "อิมินา สักกาเรนะ ธัมมัง อะภิปูชะยามิ", reading: "อิ-มิ-นา สัก-กา-เร-นะ ทำ-มัง อะ-พิ-ปู-ชะ-ยา-มิ", meaning: "ข้าพเจ้าขอบูชาพระธรรมเจ้า ด้วยเครื่องสักการะนี้" },
+                { time: 10, pali: "อิมินา สักกาเรนะ สังฆัง อะภิปูชะยามิ", reading: "อิ-มิ-นา สัก-กา-เร-นะ สัง-ฆัง อะ-พิ-ปู-ชะ-ยา-มิ", meaning: "ข้าพเจ้าขอบูชาพระสงฆเจ้า ด้วยเครื่องสักการะนี้" },
+                { time: 15, pali: "อะระหัง สัมมาสัมพุทโธ ภะคะวา", reading: "อะ-ระ-หัง สัม-มา-สัม-พุด-โธ พะ-คะ-วา", meaning: "พระผู้มีพระภาคเจ้า เป็นพระอรหันต์ ดับเพลิงกิเลสเพลิงทุกข์สิ้นเชิง ตรัสรู้ชอบได้โดยพระองค์เอง" },
+                { time: 20, pali: "พุทธัง ภะคะวันตัง อะภิวาเทมิ (กราบ)", reading: "พุด-ทัง พะ-คะ-วัน-ตัง อะ-พิ-วา-เท-มิ", meaning: "ข้าพเจ้าอภิวาทพระผู้มีพระภาคเจ้า ผู้รู้ ผู้ตื่น ผู้เบิกบาน" },
+                { time: 25, pali: "สวากขาโต ภะคะวะตา ธัมโม", reading: "สะ-หวาก-ขา-โต พะ-คะ-วะ-ตา ทำ-โม", meaning: "พระธรรม เป็นธรรมที่พระผู้มีพระภาคเจ้า ตรัสไว้ดีแล้ว" },
+                { time: 29, pali: "ธัมมัง นะมัสสามิ (กราบ)", reading: "ทำ-มัง นะ-มัด-สา-มิ", meaning: "ข้าพเจ้านมัสการพระธรรม" },
+                { time: 32, pali: "สุปะฏิปันโน ภะคะวะโต สาวะกะสังโฆ", reading: "สุ-ปะ-ติ-ปัน-โน พะ-คะ-วะ-โต สา-วะ-กะ-สัง-โฆ", meaning: "พระสงฆ์สาวกของพระผู้มีพระภาคเจ้า ปฏิบัติดีแล้ว" },
+                { time: 35, pali: "สังฆัง นะมามิ (กราบ)", reading: "สัง-ฆัง นะ-มา-มิ", meaning: "ข้าพเจ้านอบน้อมพระสงฆ์" }
+            ]
+        },
+        {
+            id: "namo_itipiso",
+            title: "บทนะโม ๓ จบ และพุทธคุณ (อิติปิโส)",
+            audioUrl: "",
+            duration: 55,
+            lines: [
+                { time: 0, pali: "นะโม ตัสสะ ภะคะวะโต อะระหะโต สัมมาสัมพุทธัสสะ (๓ จบ)", reading: "นะ-โม ตัด-สะ พะ-คะ-วะ-โต อะ-ระ-หะ-โต สัม-มา-สัม-พุด-ทัด-สะ", meaning: "ขอนอบน้อมแด่พระผู้มีพระภาคเจ้า พระองค์นั้น ซึ่งเป็นผู้ไกลจากกิเลส ตรัสรู้ชอบได้โดยพระองค์เอง" },
+                { time: 12, pali: "อิติปิ โส ภะคะวา อะระหัง สัมมาสัมพุทโธ", reading: "อิ-ติ-ปิ โส พะ-คะ-วา อะ-ระ-หัง สัม-มา-สัม-พุด-โธ", meaning: "เพราะเหตุอย่างนี้ พระผู้มีพระภาคเจ้านั้น เป็นผู้ไกลจากกิเลส เป็นผู้ตรัสรู้ชอบได้โดยพระองค์เอง" },
+                { time: 18, pali: "วิชชาจะระณะสัมปันโน สุคะโต โลกะวิทู", reading: "วิด-ชา-จะ-ระ-นะ-สัม-ปัน-โน สุ-คะ-โต โล-กะ-วิ-ทู", meaning: "เป็นผู้ถึงพร้อมด้วยวิชชาและจรณะ เป็นผู้ไปแล้วด้วยดี เป็นผู้รู้โลกอย่างแจ่มแจ้ง" },
+                { time: 25, pali: "อะนุตตะโร ปุริสะทัมมะสาระถิ", reading: "อะ-นุด-ตะ-โร ปุ-ริ-สะ-ทำ-มะ-สา-ระ-ถิ", meaning: "เป็นผู้สามารถฝึกบุรุษที่สมควรฝึกได้อย่างไม่มีใครยิ่งกว่า" },
+                { time: 31, pali: "สัตถา เทวะมะนุสสานัง พุทโธ ภะคะวาติ", reading: "สัด-ถา เท-วะ-มะ-นุด-สา-นัง พุด-โธ พะ-คะ-วา-ติ", meaning: "เป็นครูผู้สอนของเทวดาและมนุษย์ทั้งหลาย เป็นผู้รู้ ผู้ตื่น ผู้เบิกบาน ด้วยธรรม ดังนี้" },
+                { time: 38, pali: "สวากขาโต ภะคะวะตา ธัมโม สันทิฏฐิโก", reading: "สะ-หวาก-ขา-โต พะ-คะ-วะ-ตา ทำ-โม สัน-ทิด-ถิ-โก", meaning: "พระธรรมเป็นสิ่งที่พระผู้มีพระภาคเจ้าตรัสไว้ดีแล้ว เป็นสิ่งที่ผู้ศึกษาและปฏิบัติพึงเห็นได้ด้วยตนเอง" },
+                { time: 45, pali: "อะกาลิโก เอหิปัสสิโก โอปะนะยิโก ปัจจัตตัง เวทิตัพโพ วิญญูฮีติ", reading: "อะ-กา-ลิ-โก เอ-หิ-ปัด-สิ-โก โอ-ปะ-นะ-ยิ-โก ปัด-จัด-ตัง เว-ทิ-ตับ-โพ วิน-ยู-ฮี-ติ", meaning: "เป็นสิ่งที่ปฏิบัติได้และให้ผลได้ไม่จำกัดกาล เป็นสิ่งที่ควรกล่าวกะผู้อื่นว่าท่านจงมาดูเถิด เป็นสิ่งที่ควรน้อมเข้ามาใส่ตัว เป็นสิ่งที่ผู้รู้ก็รู้ได้เฉพาะตน ดังนี้" }
+            ]
+        },
+        {
+            id: "sila5",
+            title: "คำสมาทานศีล ๕",
+            audioUrl: "",
+            duration: 30,
+            lines: [
+                { time: 0, pali: "ปาณาติปาตา เวระมะณี สิกขาปะทัง สะมาทิยามิ", reading: "ปา-นา-ติ-ปา-ตา เว-ระ-มะ-ณี สิก-ขา-ปะ-ทัง สะ-มา-ทิ-ยา-มิ", meaning: "ข้าพเจ้าสมาทานซึ่งสิกขาบท คือ เจตนางดเว้นจากการฆ่าสัตว์" },
+                { time: 6, pali: "อะทินนาทานา เวระมะณี สิกขาปะทัง สะมาทิยามิ", reading: "อะ-ทิน-นา-ทา-นา เว-ระ-มะ-ณี สิก-ขา-ปะ-ทัง สะ-มา-ทิ-ยา-มิ", meaning: "ข้าพเจ้าสมาทานซึ่งสิกขาบท คือ เจตนางดเว้นจากการลักทรัพย์" },
+                { time: 12, pali: "กาเมสุมิจฉาจารา เวระมะณี สิกขาปะทัง สะมาทิยามิ", reading: "กา-เม-สุ-มิด-ฉา-จา-รา เว-ระ-มะ-ณี สิก-ขา-ปะ-ทัง สะ-มา-ทิ-ยา-มิ", meaning: "ข้าพเจ้าสมาทานซึ่งสิกขาบท คือ เจตนางดเว้นจากการประพฤติผิดในกาม" },
+                { time: 18, pali: "มุสาวาทา เวระมะณี สิกขาปะทัง สะมาทิยามิ", reading: "มุ-สา-วา-ทา เว-ระ-มะ-ณี สิก-ขา-ปะ-ทัง สะ-มา-ทิ-ยา-มิ", meaning: "ข้าพเจ้าสมาทานซึ่งสิกขาบท คือ เจตนางดเว้นจากการพูดเท็จ" },
+                { time: 24, pali: "สุราเมระยะมัชชะปะมาทัฏฐานา เวระมะณี สิกขาปะทัง สะมาทิยามิ", reading: "สุ-รา-เม-ระ-ยะ-มัด-ชะ-ปะ-มา-ทัด-ถา-นา เว-ระ-มะ-ณี สิก-ขา-ปะ-ทัง สะ-มา-ทิ-ยา-มิ", meaning: "ข้าพเจ้าสมาทานซึ่งสิกขาบท คือ เจตนางดเว้นจากการดื่มสุราและเมรัย อันเป็นที่ตั้งแห่งความประมาท" }
+            ]
+        }
+    ];
+
+    // ตัวแปรควบคุมสถานะ
+    let currentChant = CHANTS_DATA[0];
+    let isPlaying = false;
+    let useAudioFile = false;
+    let simulatedTime = 0;
+    let timerInterval = null;
+    let playbackSpeed = 1.0;
+    let fontScale = 1.0;
+    let activeLineIndex = -1;
+
+    const audioPlayer = document.getElementById('audioPlayer');
+    const seekBar = document.getElementById('seekBar');
+    const playPauseBtn = document.getElementById('playPauseBtn');
+    const currentTimeDisplay = document.getElementById('currentTimeDisplay');
+    const durationDisplay = document.getElementById('durationDisplay');
+    const modeBadge = document.getElementById('modeBadge');
+
+    // เริ่มต้นทำงานเมื่อโหลดหน้าเว็บ
+    function init() {
+        const select = document.getElementById('chantSelect');
+        CHANTS_DATA.forEach((chant, index) => {
+            const option = document.createElement('option');
+            option.value = index;
+            option.textContent = chant.title;
+            select.appendChild(option);
+        });
+        loadChant(0);
+    }
+
+    // โหลดบทสวดที่เลือก
+    function loadChant(index) {
+        stopPlayback();
+        currentChant = CHANTS_DATA[index];
+        simulatedTime = 0;
+        activeLineIndex = -1;
+
+        document.getElementById('chantTitle').textContent = currentChant.title;
+        const container = document.getElementById('lyricsContainer');
+        container.innerHTML = '';
+
+        currentChant.lines.forEach((line, idx) => {
+            const div = document.createElement('div');
+            div.className = 'lyric-line';
+            div.id = `line-${idx}`;
+            div.onclick = () => jumpToLine(line.time);
+            div.innerHTML = `
+                <div class="pali-text">${line.pali}</div>
+                <div class="reading-text">${line.reading}</div>
+                ${line.meaning ? `<div class="meaning-text">${line.meaning}</div>` : ''}
+            `;
+            container.appendChild(div);
+        });
+
+        // ตรวจสอบว่ามี URL ไฟล์เสียงระบุไว้ในข้อมูลหรือไม่
+        if (currentChant.audioUrl) {
+            audioPlayer.src = currentChant.audioUrl;
+            useAudioFile = true;
+            modeBadge.textContent = "โหมดไฟล์เสียง (.mp3)";
+        } else {
+            audioPlayer.removeAttribute('src');
+            useAudioFile = false;
+            modeBadge.textContent = "โหมดจับเวลาอัตโนมัติ";
+            seekBar.max = currentChant.duration;
+            durationDisplay.textContent = formatTime(currentChant.duration);
+        }
+
+        updateProgressUI(0);
+    }
+
+    // จัดการเมื่อผู้ใช้อัปโหลดไฟล์เสียงจากเครื่อง
+    function handleAudioUpload(event) {
+        const file = event.target.files[0];
+        if (file) {
+            stopPlayback();
+            const fileURL = URL.createObjectURL(file);
+            audioPlayer.src = fileURL;
+            useAudioFile = true;
+            modeBadge.textContent = `เสียง: ${file.name.substring(0, 15)}...`;
+            resetChant();
+        }
+    }
+
+    // ปุ่มเล่น / หยุดชั่วคราว
+    function togglePlay() {
+        if (isPlaying) {
+            pausePlayback();
+        } else {
+            startPlayback();
+        }
+    }
+
+    function startPlayback() {
+        isPlaying = true;
+        playPauseBtn.textContent = "⏸ หยุดพัก";
+
+        if (useAudioFile) {
+            audioPlayer.playbackRate = playbackSpeed;
+            audioPlayer.play();
+        } else {
+            timerInterval = setInterval(() => {
+                simulatedTime += 0.1 * playbackSpeed;
+                if (simulatedTime >= currentChant.duration) {
+                    resetChant();
+                } else {
+                    updateProgressUI(simulatedTime);
+                }
+            }, 100);
+        }
+    }
+
+    function pausePlayback() {
+        isPlaying = false;
+        playPauseBtn.textContent = "▶ สวดต่อ";
+        if (useAudioFile) {
+            audioPlayer.pause();
+        } else {
+            clearInterval(timerInterval);
+        }
+    }
+
+    function stopPlayback() {
+        isPlaying = false;
+        playPauseBtn.textContent = "▶ เริ่มสวด";
+        if (useAudioFile) {
+            audioPlayer.pause();
+        }
+        clearInterval(timerInterval);
+    }
+
+    function resetChant() {
+        stopPlayback();
+        simulatedTime = 0;
+        if (useAudioFile) {
+            audioPlayer.currentTime = 0;
+        }
+        activeLineIndex = -1;
+        document.querySelectorAll('.lyric-line').forEach(el => el.classList.remove('active'));
+        updateProgressUI(0);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // กระโดดไปยังท่อนที่คลิก
+    function jumpToLine(time) {
+        if (useAudioFile) {
+            audioPlayer.currentTime = time;
+            updateProgressUI(time);
+        } else {
+            simulatedTime = time;
+            updateProgressUI(time);
+        }
+        if (!isPlaying) {
+            startPlayback();
+        }
+    }
+
+    // เลื่อนแถบเวลา
+    function seekTo(val) {
+        const time = parseFloat(val);
+        if (useAudioFile) {
+            audioPlayer.currentTime = time;
+        } else {
+            simulatedTime = time;
+        }
+        updateProgressUI(time);
+    }
+
+    // ปรับความเร็ว
+    function changeSpeed(speed) {
+        playbackSpeed = parseFloat(speed);
+        if (useAudioFile) {
+            audioPlayer.playbackRate = playbackSpeed;
+        }
+    }
+
+    // อัปเดตหน้าจอและไฮไลต์คาราโอเกะตามเวลาปัจจุบัน
+    function updateProgressUI(currentTime) {
+        seekBar.value = currentTime;
+        currentTimeDisplay.textContent = formatTime(currentTime);
+
+        // หาบรรทัดปัจจุบันตาม Timestamp
+        let currentIdx = -1;
+        for (let i = 0; i < currentChant.lines.length; i++) {
+            if (currentTime >= currentChant.lines[i].time) {
+                currentIdx = i;
+            } else {
+                break;
+            }
+        }
+
+        if (currentIdx !== activeLineIndex && currentIdx !== -1) {
+            activeLineIndex = currentIdx;
+            document.querySelectorAll('.lyric-line').forEach((el, idx) => {
+                if (idx === activeLineIndex) {
+                    el.classList.add('active');
+                    el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                } else {
+                    el.classList.remove('active');
+                }
+            });
+        }
+    }
+
+    // Event Listeners สำหรับไฟล์เสียงจริง
+    audioPlayer.addEventListener('loadedmetadata', () => {
+        seekBar.max = audioPlayer.duration;
+        durationDisplay.textContent = formatTime(audioPlayer.duration);
+    });
+
+    audioPlayer.addEventListener('timeupdate', () => {
+        if (useAudioFile) {
+            updateProgressUI(audioPlayer.currentTime);
+        }
+    });
+
+    audioPlayer.addEventListener('ended', () => {
+        resetChant();
+    });
+
+    // ฟังก์ชันเสริม UI
+    function formatTime(seconds) {
+        if (isNaN(seconds)) return "00:00";
+        const mins = Math.floor(seconds / 60);
+        const secs = Math.floor(seconds % 60);
+        return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+    }
+
+    function changeFontSize(delta) {
+        fontScale = Math.min(Math.max(0.8, fontScale + delta), 1.8);
+        document.documentElement.style.setProperty('--font-scale', fontScale);
+    }
+
+    function toggleMeaning() {
+        const container = document.getElementById('lyricsContainer');
+        const btn = document.getElementById('meaningBtn');
+        container.classList.toggle('hide-meaning');
+        btn.textContent = container.classList.contains('hide-meaning') ? 'แสดงคำแปล' : 'ซ่อนคำแปล';
+    }
+
+    function toggleTheme() {
+        const body = document.body;
+        const btn = document.getElementById('themeBtn');
+        if (body.getAttribute('data-theme') === 'dark') {
+            body.removeAttribute('data-theme');
+            btn.textContent = '🌙';
+        } else {
+            body.setAttribute('data-theme', 'dark');
+            btn.textContent = '☀️';
+        }
+    }
+
+    // รันโปรแกรม
+    init();
+</script>
+</body>
+</html>
