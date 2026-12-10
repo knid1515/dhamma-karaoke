@@ -4,6 +4,15 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>สวดมนต์คาราโอเกะ (Dhamma Karaoke)</title>
+    <meta name="description" content="เว็บแอปสวดมนต์คาราโอเกะ ปาดสีตัวอักษรตามจังหวะ พร้อมคำอ่านและคำแปล รองรับโหมดเต็มจอสำหรับโปรเจคเตอร์และทีวี">
+    
+    <!-- Open Graph / Social Share Preview -->
+    <meta property="og:title" content="สวดมนต์คาราโอเกะ (Dhamma Karaoke)">
+    <meta property="og:description" content="ตัวช่วยนำสวดมนต์หน้าเสาธงและในห้องเรียน ปาดสีตามจังหวะ ครบทั้งบาลี คำอ่าน และคำแปล">
+    <meta property="og:image" content="https://knid1515.github.io/dhamma-karaoke/cover.jpg">
+    <meta property="og:url" content="https://knid1515.github.io/dhamma-karaoke/">
+    <meta name="twitter:card" content="summary_large_image">
+
     <link rel="icon" href="https://knid1515.github.io/Pict_All/Krunid_Logo/krunid-002.png" type="image/png">
     <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
     <style>
@@ -142,7 +151,7 @@
             border-color: var(--gold-main);
         }
 
-        /* ================= HOME VIEW (CHANT CARDS) ================= */
+        /* ================= HOME VIEW (COVER & CHANT CARDS) ================= */
         .container {
             max-width: 900px;
             width: 100%;
@@ -152,28 +161,49 @@
             transition: max-width 0.3s ease, padding 0.3s ease;
         }
 
-        .hero-banner {
+        .hero-cover-card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: 18px;
+            overflow: hidden;
+            margin-bottom: 24px;
+            box-shadow: var(--shadow-card);
+        }
+
+        .hero-cover-img-box {
+            width: 100%;
+            aspect-ratio: 16 / 9;
+            background: linear-gradient(135deg, #fdf8ee, #f4e6cc);
+            overflow: hidden;
+            position: relative;
+        }
+
+        .hero-cover-img-box img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .hero-cover-caption {
             background: linear-gradient(135deg, #2c2117, #4a3520);
             color: #fff;
-            border-radius: 16px;
-            padding: 22px 24px;
-            margin-bottom: 24px;
+            padding: 18px 24px;
             display: flex;
             justify-content: space-between;
             align-items: center;
             flex-wrap: wrap;
-            gap: 16px;
-            box-shadow: 0 8px 24px rgba(44, 33, 23, 0.15);
+            gap: 12px;
         }
 
-        .hero-banner h2 {
-            font-size: 1.35rem;
+        .hero-cover-caption h2 {
+            font-size: 1.25rem;
             color: #f8c471;
             margin-bottom: 4px;
         }
 
-        .hero-banner p {
-            font-size: 0.9rem;
+        .hero-cover-caption p {
+            font-size: 0.88rem;
             color: #e5d8c8;
             font-weight: 300;
         }
@@ -680,7 +710,8 @@
         }
 
         @media (max-width: 600px) {
-            .hero-banner { padding: 18px; }
+            .hero-cover-caption { padding: 14px 16px; }
+            .hero-cover-caption h2 { font-size: 1.08rem; }
             .dock-controls { justify-content: center; }
             .audio-source-group { width: 100%; justify-content: center; }
             body.tv-fullscreen .container { padding: 16px 12px; }
@@ -720,10 +751,16 @@
 
 <!-- ================= หน้าที่ 1: เลือกบทสวดมนต์ (HOME VIEW) ================= -->
 <div class="container" id="homeView">
-    <div class="hero-banner">
-        <div>
-            <h2>ร่วมสวดมนต์ตามจังหวะคาราโอเกะ</h2>
-            <p>เลือกบทสวดด้านล่าง มีระบบปาดสีตัวอักษรพร้อมคำอ่านและคำแปล รองรับโหมดเต็มจอสำหรับฉายขึ้นโปรเจคเตอร์และทีวี</p>
+    <!-- การ์ดรูปภาพหน้าปกโปรแกรม -->
+    <div class="hero-cover-card">
+        <div class="hero-cover-img-box" id="coverImgBox">
+            <img id="coverImage" src="cover.jpg" alt="สวดมนต์คาราโอเกะ Dhamma Karaoke" onerror="document.getElementById('coverImgBox').style.display='none'">
+        </div>
+        <div class="hero-cover-caption">
+            <div>
+                <h2>ร่วมสวดมนต์ตามจังหวะคาราโอเกะ</h2>
+                <p>เลือกบทสวดด้านล่าง มีระบบปาดสีตัวอักษรพร้อมคำอ่านและคำแปล รองรับโหมดเต็มจอสำหรับฉายขึ้นโปรเจคเตอร์และทีวี</p>
+            </div>
         </div>
     </div>
 
@@ -799,12 +836,15 @@
 <div class="toast" id="toastMsg">แจ้งเตือน</div>
 
 <footer>
-    พัฒนาเพื่อการศึกษาและการปฏิบัติธรรม | <a href="https://krunidblogger.blogspot.com/" target="_blank">Krunid ICT</a>
+    พัฒนาโดย : ครูกฤตัชญ์ (Krunid ICT) | <a href="https://krunidblogger.blogspot.com/" target="_blank">สำนักตักศิลา</a>
 </footer>
 
 <audio id="audioPlayer"></audio>
 
 <script>
+    // กำหนดลิงก์รูปภาพหน้าปกโปรแกรม (สามารถเปลี่ยนเป็น URL รูปภาพออนไลน์ หรือวางไฟล์ชื่อ cover.jpg ไว้โฟลเดอร์เดียวกับ index.html)
+    const COVER_IMAGE_URL = "cover.jpg";
+
     /**
      * =========================================================================
      * ฐานข้อมูลบทสวดมนต์ (สามารถแก้ไขเวลา time หรือใส่ไฟล์เสียง audioUrl ได้)
@@ -902,6 +942,9 @@
     const currentTimeDisplay = document.getElementById('currentTimeDisplay');
     const durationDisplay = document.getElementById('durationDisplay');
     const modeBadge = document.getElementById('modeBadge');
+
+    // กำหนดรูปหน้าปกเริ่มต้น
+    document.getElementById('coverImage').src = COVER_IMAGE_URL;
 
     // สร้างการ์ดบทสวดในหน้าแรก
     function renderHomeCards() {
@@ -1168,7 +1211,6 @@
         const isNativeFS = document.fullscreenElement || document.webkitFullscreenElement;
 
         if (!isNativeFS && !document.body.classList.contains('tv-fullscreen')) {
-            // เข้าสู่โหมดเต็มจอ
             if (docEl.requestFullscreen) {
                 docEl.requestFullscreen().catch(() => {});
             } else if (docEl.webkitRequestFullscreen) {
@@ -1176,7 +1218,6 @@
             }
             enterTVMode();
         } else {
-            // ออกจากโหมดเต็มจอ
             if (document.exitFullscreen && isNativeFS) {
                 document.exitFullscreen().catch(() => {});
             } else if (document.webkitExitFullscreen && isNativeFS) {
@@ -1197,7 +1238,6 @@
         clearTimeout(idleTimer);
     }
 
-    // ซ่อนแถบควบคุมอัตโนมัติในโหมดเต็มจอเมื่อไม่ได้ขยับเมาส์ 3.5 วินาที
     function resetIdleTimer() {
         if (!document.body.classList.contains('tv-fullscreen')) return;
         document.body.classList.remove('idle-hide');
@@ -1215,7 +1255,6 @@
         document.addEventListener(evt, resetIdleTimer, { passive: true });
     });
 
-    // จับเหตุการณ์เมื่อผู้ใช้กด Esc ออกจาก Fullscreen ของเบราว์เซอร์
     document.addEventListener('fullscreenchange', () => {
         if (!document.fullscreenElement) exitTVMode();
     });
@@ -1223,7 +1262,6 @@
         if (!document.webkitFullscreenElement) exitTVMode();
     });
 
-    // คีย์ลัดสำหรับคุมหน้าเวที / โปรเจคเตอร์
     document.addEventListener('keydown', (e) => {
         if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
         if (e.key.toLowerCase() === 'f') {
@@ -1283,7 +1321,6 @@
         });
     }
 
-    // Event Listeners
     audioPlayer.addEventListener('loadedmetadata', () => {
         seekBar.max = audioPlayer.duration;
         durationDisplay.textContent = formatTime(audioPlayer.duration);
@@ -1337,7 +1374,6 @@
         setTimeout(() => toast.classList.remove('show'), 2500);
     }
 
-    // เริ่มต้นแสดงหน้าการ์ดบทสวด
     renderHomeCards();
 </script>
 </body>
