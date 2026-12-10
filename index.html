@@ -10,8 +10,9 @@
             --bg-color: #fdfbf7;
             --card-bg: #ffffff;
             --text-main: #2c251d;
+            --text-unfilled: #9e9182; /* สีตัวอักษรก่อนปาด */
             --text-muted: #8c7f70;
-            --accent-color: #c88a2b;
+            --accent-color: #c88a2b; /* สีตัวอักษรเมื่อปาดผ่าน */
             --highlight-bg: #fff5e4;
             --border-color: #e6dfd5;
             --font-scale: 1;
@@ -21,8 +22,9 @@
             --bg-color: #161513;
             --card-bg: #211f1c;
             --text-main: #f0ebe1;
+            --text-unfilled: #6e685f;
             --text-muted: #7d776e;
-            --accent-color: #e8b054;
+            --accent-color: #f2b84b;
             --highlight-bg: #2e2920;
             --border-color: #36322b;
         }
@@ -143,12 +145,12 @@
             background-color: var(--card-bg);
             border: 1px solid transparent;
             cursor: pointer;
-            transition: all 0.3s ease;
-            opacity: 0.65;
+            transition: transform 0.3s ease, background-color 0.3s ease, border-color 0.3s ease;
+            opacity: 0.7;
         }
 
         .lyric-line:hover {
-            opacity: 0.9;
+            opacity: 0.95;
             border-color: var(--border-color);
         }
 
@@ -160,21 +162,44 @@
             box-shadow: 0 4px 15px rgba(200, 138, 43, 0.15);
         }
 
+        /* เทคนิคปาดเนื้อคาราโอเกะ (Karaoke Wipe Effect) */
         .pali-text {
             font-size: calc(1.35rem * var(--font-scale));
             font-weight: 700;
-            line-height: 1.6;
+            line-height: 1.7;
             color: var(--text-main);
+            display: inline-block;
+            --wipe: 0%;
         }
 
         .lyric-line.active .pali-text {
+            background-image: linear-gradient(
+                to right,
+                var(--accent-color) var(--wipe),
+                var(--text-unfilled) var(--wipe)
+            );
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* ท่อนที่สวดผ่านไปแล้ว ให้คงสี Accent ไว้ */
+        .lyric-line.passed .pali-text {
             color: var(--accent-color);
+            opacity: 0.85;
         }
 
         .reading-text {
             font-size: calc(1.05rem * var(--font-scale));
             color: var(--text-muted);
             margin-top: 4px;
+            transition: color 0.3s;
+        }
+
+        .lyric-line.active .reading-text {
+            color: var(--text-main);
+            font-weight: 600;
         }
 
         .meaning-text {
@@ -294,7 +319,7 @@
     <div class="player-container">
         <div class="progress-wrapper">
             <span id="currentTimeDisplay">00:00</span>
-            <input type="range" id="seekBar" value="0" min="0" max="100" step="0.1" oninput="seekTo(this.value)">
+            <input type="range" id="seekBar" value="0" min="0" max="100" step="0.05" oninput="seekTo(this.value)">
             <span id="durationDisplay">00:00</span>
         </div>
         
@@ -324,15 +349,14 @@
     </div>
 </div>
 
-<!-- Audio Element สำหรับเล่นไฟล์เสียงจริง -->
 <audio id="audioPlayer"></audio>
 
 <script>
     /**
      * =========================================================================
-     * ฐานข้อมูลบทสวดมนต์ (สามารถเพิ่มบทสวด หรือแก้ไขเวลา time ได้ที่นี่)
-     * - time: วินาทีที่เริ่มขึ้นท่อนนั้นๆ
-     * - audioUrl: ใส่ชื่อไฟล์ .mp3 ที่อัปโหลดไว้ใน GitHub เช่น "itipiso.mp3" (ถ้าไม่มีให้ใส่ "")
+     * ฐานข้อมูลบทสวดมนต์
+     * - time: วินาทีที่เริ่มปาดเนื้อท่อนนั้นๆ
+     * - audioUrl: ใส่ชื่อไฟล์ .mp3 ที่อัปโหลดไว้ใน GitHub เช่น "itipiso.mp3"
      * =========================================================================
      */
     const CHANTS_DATA = [
@@ -340,7 +364,7 @@
             id: "ratanattaya",
             title: "คำบูชาพระรัตนตรัย และกราบพระรัตนตรัย",
             audioUrl: "", 
-            duration: 38,
+            duration: 39,
             lines: [
                 { time: 0, pali: "อิมินา สักกาเรนะ พุทธัง อะภิปูชะยามิ", reading: "อิ-มิ-นา สัก-กา-เร-นะ พุด-ทัง อะ-พิ-ปู-ชะ-ยา-มิ", meaning: "ข้าพเจ้าขอบูชาพระพุทธเจ้า ด้วยเครื่องสักการะนี้" },
                 { time: 5, pali: "อิมินา สักกาเรนะ ธัมมัง อะภิปูชะยามิ", reading: "อิ-มิ-นา สัก-กา-เร-นะ ทำ-มัง อะ-พิ-ปู-ชะ-ยา-มิ", meaning: "ข้าพเจ้าขอบูชาพระธรรมเจ้า ด้วยเครื่องสักการะนี้" },
@@ -388,6 +412,7 @@
     let useAudioFile = false;
     let simulatedTime = 0;
     let timerInterval = null;
+    let animationFrameId = null;
     let playbackSpeed = 1.0;
     let fontScale = 1.0;
     let activeLineIndex = -1;
@@ -426,7 +451,7 @@
             div.id = `line-${idx}`;
             div.onclick = () => jumpToLine(line.time);
             div.innerHTML = `
-                <div class="pali-text">${line.pali}</div>
+                <div class="pali-text" id="pali-${idx}">${line.pali}</div>
                 <div class="reading-text">${line.reading}</div>
                 ${line.meaning ? `<div class="meaning-text">${line.meaning}</div>` : ''}
             `;
@@ -475,16 +500,31 @@
         if (useAudioFile) {
             audioPlayer.playbackRate = playbackSpeed;
             audioPlayer.play();
+            renderAudioLoop();
         } else {
-            timerInterval = setInterval(() => {
-                simulatedTime += 0.1 * playbackSpeed;
+            let lastTimestamp = performance.now();
+            function tick(now) {
+                if (!isPlaying) return;
+                const delta = (now - lastTimestamp) / 1000;
+                lastTimestamp = now;
+                simulatedTime += delta * playbackSpeed;
+
                 if (simulatedTime >= currentChant.duration) {
                     resetChant();
                 } else {
                     updateProgressUI(simulatedTime);
+                    animationFrameId = requestAnimationFrame(tick);
                 }
-            }, 100);
+            }
+            animationFrameId = requestAnimationFrame(tick);
         }
+    }
+
+    // ใช้ requestAnimationFrame เพื่อให้การปาดเนื้อลื่นไหล 60fps แม้เล่นคู่กับไฟล์เสียง
+    function renderAudioLoop() {
+        if (!isPlaying || !useAudioFile) return;
+        updateProgressUI(audioPlayer.currentTime);
+        animationFrameId = requestAnimationFrame(renderAudioLoop);
     }
 
     function pausePlayback() {
@@ -492,9 +532,8 @@
         playPauseBtn.textContent = "▶ สวดต่อ";
         if (useAudioFile) {
             audioPlayer.pause();
-        } else {
-            clearInterval(timerInterval);
         }
+        cancelAnimationFrame(animationFrameId);
     }
 
     function stopPlayback() {
@@ -503,7 +542,7 @@
         if (useAudioFile) {
             audioPlayer.pause();
         }
-        clearInterval(timerInterval);
+        cancelAnimationFrame(animationFrameId);
     }
 
     function resetChant() {
@@ -513,7 +552,11 @@
             audioPlayer.currentTime = 0;
         }
         activeLineIndex = -1;
-        document.querySelectorAll('.lyric-line').forEach(el => el.classList.remove('active'));
+        document.querySelectorAll('.lyric-line').forEach((el, idx) => {
+            el.classList.remove('active', 'passed');
+            const paliEl = document.getElementById(`pali-${idx}`);
+            if (paliEl) paliEl.style.setProperty('--wipe', '0%');
+        });
         updateProgressUI(0);
         window.scrollTo({ top: 0, behavior: 'smooth' });
     }
@@ -548,41 +591,63 @@
         }
     }
 
+    // อัปเดตหน้าจอและการปาดสีตัวอักษรแบบคาราโอเกะ
     function updateProgressUI(currentTime) {
         seekBar.value = currentTime;
         currentTimeDisplay.textContent = formatTime(currentTime);
 
+        const lines = currentChant.lines;
+        const totalDuration = useAudioFile ? (audioPlayer.duration || currentChant.duration) : currentChant.duration;
+
         let currentIdx = -1;
-        for (let i = 0; i < currentChant.lines.length; i++) {
-            if (currentTime >= currentChant.lines[i].time) {
+        for (let i = 0; i < lines.length; i++) {
+            if (currentTime >= lines[i].time) {
                 currentIdx = i;
             } else {
                 break;
             }
         }
 
+        // อัปเดตสถานะของแต่ละบรรทัด (ผ่านไปแล้ว / กำลังสวด / ยังไม่ถึง)
+        lines.forEach((line, idx) => {
+            const lineEl = document.getElementById(`line-${idx}`);
+            const paliEl = document.getElementById(`pali-${idx}`);
+            if (!lineEl || !paliEl) return;
+
+            if (idx < currentIdx) {
+                lineEl.classList.remove('active');
+                lineEl.classList.add('passed');
+                paliEl.style.setProperty('--wipe', '100%');
+            } else if (idx === currentIdx) {
+                lineEl.classList.remove('passed');
+                lineEl.classList.add('active');
+
+                // คำนวณเปอร์เซ็นต์การปาดเนื้อร้องในท่อนปัจจุบัน
+                const startTime = line.time;
+                const endTime = (idx + 1 < lines.length) ? lines[idx + 1].time : totalDuration;
+                const lineDuration = Math.max(0.1, endTime - startTime);
+                const progress = Math.min(100, Math.max(0, ((currentTime - startTime) / lineDuration) * 100));
+
+                paliEl.style.setProperty('--wipe', `${progress.toFixed(1)}%`);
+            } else {
+                lineEl.classList.remove('active', 'passed');
+                paliEl.style.setProperty('--wipe', '0%');
+            }
+        });
+
+        // เลื่อนหน้าจออัตโนมัติเมื่อเปลี่ยนท่อนใหม่
         if (currentIdx !== activeLineIndex && currentIdx !== -1) {
             activeLineIndex = currentIdx;
-            document.querySelectorAll('.lyric-line').forEach((el, idx) => {
-                if (idx === activeLineIndex) {
-                    el.classList.add('active');
-                    el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                } else {
-                    el.classList.remove('active');
-                }
-            });
+            const activeEl = document.getElementById(`line-${activeLineIndex}`);
+            if (activeEl) {
+                activeEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
         }
     }
 
     audioPlayer.addEventListener('loadedmetadata', () => {
         seekBar.max = audioPlayer.duration;
         durationDisplay.textContent = formatTime(audioPlayer.duration);
-    });
-
-    audioPlayer.addEventListener('timeupdate', () => {
-        if (useAudioFile) {
-            updateProgressUI(audioPlayer.currentTime);
-        }
     });
 
     audioPlayer.addEventListener('ended', () => {
