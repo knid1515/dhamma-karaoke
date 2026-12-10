@@ -63,6 +63,7 @@
             border-bottom: 1px solid var(--border-subtle);
             padding: 12px 16px;
             box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+            transition: transform 0.3s ease, opacity 0.3s ease;
         }
 
         .nav-inner {
@@ -111,6 +112,7 @@
             display: flex;
             align-items: center;
             gap: 6px;
+            flex-wrap: wrap;
         }
 
         .btn-icon {
@@ -147,6 +149,7 @@
             margin: 0 auto;
             padding: 20px 16px;
             flex-grow: 1;
+            transition: max-width 0.3s ease, padding 0.3s ease;
         }
 
         .hero-banner {
@@ -312,7 +315,7 @@
             margin-top: 4px;
         }
 
-        /* Sync Panel (ซ่อนอยู่จนกว่าจะกดเปิดโหมดซิงค์) */
+        /* Sync Panel */
         .sync-panel {
             display: none;
             background-color: var(--bg-card);
@@ -482,6 +485,7 @@
             box-shadow: 0 -4px 20px rgba(0,0,0,0.08);
             z-index: 120;
             display: none;
+            transition: transform 0.35s ease, opacity 0.35s ease;
         }
 
         .dock-inner {
@@ -560,6 +564,86 @@
             font-size: 0.82rem;
         }
 
+        /* ================= FULLSCREEN / TV & PROJECTOR MODE ================= */
+        .fs-floating-bar {
+            display: none;
+            position: fixed;
+            top: 16px;
+            right: 20px;
+            z-index: 200;
+            gap: 8px;
+            background-color: rgba(30, 28, 26, 0.85);
+            backdrop-filter: blur(8px);
+            padding: 8px 12px;
+            border-radius: 30px;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            box-shadow: 0 4px 16px rgba(0,0,0,0.3);
+            transition: opacity 0.35s ease;
+        }
+
+        .fs-floating-bar button {
+            background: rgba(255, 255, 255, 0.12);
+            color: #fff;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-family: inherit;
+            font-size: 0.82rem;
+            cursor: pointer;
+        }
+
+        .fs-floating-bar button:hover {
+            background: var(--gold-main);
+        }
+
+        body.tv-fullscreen header,
+        body.tv-fullscreen footer,
+        body.tv-fullscreen .player-top-bar,
+        body.tv-fullscreen .stage-header p,
+        body.tv-fullscreen .time-tag {
+            display: none !important;
+        }
+
+        body.tv-fullscreen .fs-floating-bar {
+            display: flex;
+        }
+
+        body.tv-fullscreen .container {
+            max-width: 1320px;
+            padding: 28px 32px;
+        }
+
+        body.tv-fullscreen .stage-header h2 {
+            font-size: calc(1.9rem * var(--font-scale));
+            margin-bottom: 10px;
+        }
+
+        body.tv-fullscreen .k-line {
+            padding: 22px 30px;
+            border-radius: 18px;
+            text-align: center;
+        }
+
+        body.tv-fullscreen .pali-wipe {
+            font-size: calc(1.95rem * var(--font-scale));
+            line-height: 1.6;
+        }
+
+        body.tv-fullscreen .reading-line {
+            font-size: calc(1.35rem * var(--font-scale));
+            margin-top: 6px;
+        }
+
+        body.tv-fullscreen .meaning-line {
+            font-size: calc(1.1rem * var(--font-scale));
+        }
+
+        body.tv-fullscreen.idle-hide .bottom-dock,
+        body.tv-fullscreen.idle-hide .fs-floating-bar {
+            opacity: 0;
+            pointer-events: none;
+        }
+
         /* Toast Notification */
         .toast {
             position: fixed;
@@ -599,10 +683,21 @@
             .hero-banner { padding: 18px; }
             .dock-controls { justify-content: center; }
             .audio-source-group { width: 100%; justify-content: center; }
+            body.tv-fullscreen .container { padding: 16px 12px; }
+            body.tv-fullscreen .pali-wipe { font-size: calc(1.45rem * var(--font-scale)); }
         }
     </style>
 </head>
 <body>
+
+<!-- แถบปุ่มลอยเมื่อเปิดโหมดเต็มจอ (โปรเจคเตอร์ / ทีวี) -->
+<div class="fs-floating-bar" id="fsFloatingBar">
+    <button onclick="changeFontSize(-0.12)" title="ลดขนาดตัวอักษร">ก-</button>
+    <button onclick="changeFontSize(0.12)" title="เพิ่มขนาดตัวอักษร">ก+</button>
+    <button onclick="toggleMeaning()" id="fsMeaningBtn">ซ่อนคำแปล</button>
+    <button onclick="toggleTheme()" id="fsThemeBtn">🌙</button>
+    <button onclick="toggleFullscreen()" style="background: #c0392b; font-weight: 600;">✕ ออกจากเต็มจอ</button>
+</div>
 
 <header>
     <div class="nav-inner">
@@ -618,6 +713,7 @@
             <button class="btn-icon" onclick="changeFontSize(-0.12)" title="ลดขนาดตัวอักษร">ก-</button>
             <button class="btn-icon" onclick="changeFontSize(0.12)" title="เพิ่มขนาดตัวอักษร">ก+</button>
             <button class="btn-icon" onclick="toggleTheme()" id="themeBtn" title="สลับโหมดกลางวัน/กลางคืน">🌙</button>
+            <button class="btn-icon" onclick="toggleFullscreen()" id="fsBtn" title="ขยายเต็มจอสำหรับโปรเจคเตอร์หรือทีวี">🖥️ เต็มจอ</button>
         </div>
     </div>
 </header>
@@ -627,7 +723,7 @@
     <div class="hero-banner">
         <div>
             <h2>ร่วมสวดมนต์ตามจังหวะคาราโอเกะ</h2>
-            <p>เลือกบทสวดด้านล่าง มีระบบปาดสีตัวอักษรพร้อมคำอ่านและคำแปล รองรับทั้งเสียงสวด .mp3 และโหมดจับเวลาอัตโนมัติ</p>
+            <p>เลือกบทสวดด้านล่าง มีระบบปาดสีตัวอักษรพร้อมคำอ่านและคำแปล รองรับโหมดเต็มจอสำหรับฉายขึ้นโปรเจคเตอร์และทีวี</p>
         </div>
     </div>
 
@@ -642,10 +738,11 @@
         <div style="display: flex; gap: 6px; flex-wrap: wrap;">
             <button class="btn-icon" onclick="toggleMeaning()" id="meaningBtn">ซ่อนคำแปล</button>
             <button class="btn-icon" onclick="toggleSyncMode()" id="syncModeBtn">⏱️ ซิงค์เวลา</button>
+            <button class="btn-icon" onclick="toggleFullscreen()" title="ขยายเต็มจอสำหรับโปรเจคเตอร์หรือทีวี">🖥️ เต็มจอ (TV)</button>
         </div>
     </div>
 
-    <!-- เครื่องมือช่วยตั้งเวลาปาดเนื้อร้อง (ซ่อนไว้เป็นค่าเริ่มต้น) -->
+    <!-- เครื่องมือช่วยตั้งเวลาปาดเนื้อร้อง -->
     <div class="sync-panel" id="syncPanel">
         <h4>⏱️ เครื่องมือจับเวลาปาดเนื้อ (Timestamp Sync)</h4>
         <p>กด <b>"เริ่มสวด"</b> (แนะนำให้ใส่ไฟล์เสียง .mp3 ของคุณก่อน) แล้วกดปุ่มสีแดงด้านล่างทุกครั้งที่ขึ้นท่อนใหม่</p>
@@ -663,7 +760,7 @@
     <div class="lyrics-stage" id="lyricsStage"></div>
 </div>
 
-<!-- แถบควบคุมด้านล่าง (แสดงเฉพาะตอนอยู่ในหน้าสวดมนต์) -->
+<!-- แถบควบคุมด้านล่าง -->
 <div class="bottom-dock" id="bottomDock">
     <div class="dock-inner">
         <div class="seek-row">
@@ -686,13 +783,14 @@
                 <button class="btn-play-main" id="playPauseBtn" onclick="togglePlay()">▶ เริ่มสวด</button>
             </div>
 
-            <div>
+            <div style="display: flex; align-items: center; gap: 6px;">
                 <select class="speed-box" id="speedSelect" onchange="changeSpeed(this.value)">
                     <option value="0.75">0.75x</option>
                     <option value="1" selected>1.0x</option>
                     <option value="1.25">1.25x</option>
                     <option value="1.5">1.5x</option>
                 </select>
+                <button class="btn-icon" onclick="toggleFullscreen()" title="ขยายเต็มจอ">🖥️</button>
             </div>
         </div>
     </div>
@@ -796,6 +894,7 @@
     let activeLineIndex = -1;
     let isSyncMode = false;
     let syncPointer = 0;
+    let idleTimer = null;
 
     const audioPlayer = document.getElementById('audioPlayer');
     const seekBar = document.getElementById('seekBar');
@@ -946,6 +1045,7 @@
             }
             animationFrameId = requestAnimationFrame(tick);
         }
+        resetIdleTimer();
     }
 
     function renderAudioLoop() {
@@ -959,6 +1059,7 @@
         playPauseBtn.textContent = "▶ สวดต่อ";
         if (useAudioFile) audioPlayer.pause();
         cancelAnimationFrame(animationFrameId);
+        document.body.classList.remove('idle-hide');
     }
 
     function stopPlayback() {
@@ -966,6 +1067,7 @@
         playPauseBtn.textContent = "▶ เริ่มสวด";
         if (useAudioFile) audioPlayer.pause();
         cancelAnimationFrame(animationFrameId);
+        document.body.classList.remove('idle-hide');
     }
 
     function resetChant() {
@@ -1060,6 +1162,83 @@
         }
     }
 
+    // ================= โหมดเต็มจอ (Fullscreen / TV & Projector Mode) =================
+    function toggleFullscreen() {
+        const docEl = document.documentElement;
+        const isNativeFS = document.fullscreenElement || document.webkitFullscreenElement;
+
+        if (!isNativeFS && !document.body.classList.contains('tv-fullscreen')) {
+            // เข้าสู่โหมดเต็มจอ
+            if (docEl.requestFullscreen) {
+                docEl.requestFullscreen().catch(() => {});
+            } else if (docEl.webkitRequestFullscreen) {
+                docEl.webkitRequestFullscreen();
+            }
+            enterTVMode();
+        } else {
+            // ออกจากโหมดเต็มจอ
+            if (document.exitFullscreen && isNativeFS) {
+                document.exitFullscreen().catch(() => {});
+            } else if (document.webkitExitFullscreen && isNativeFS) {
+                document.webkitExitFullscreen();
+            }
+            exitTVMode();
+        }
+    }
+
+    function enterTVMode() {
+        document.body.classList.add('tv-fullscreen');
+        showToast("เข้าสู่โหมดเต็มจอ (ขยับเมาส์เพื่อแสดงแถบควบคุม หรือกด Esc เพื่อออก)");
+        resetIdleTimer();
+    }
+
+    function exitTVMode() {
+        document.body.classList.remove('tv-fullscreen', 'idle-hide');
+        clearTimeout(idleTimer);
+    }
+
+    // ซ่อนแถบควบคุมอัตโนมัติในโหมดเต็มจอเมื่อไม่ได้ขยับเมาส์ 3.5 วินาที
+    function resetIdleTimer() {
+        if (!document.body.classList.contains('tv-fullscreen')) return;
+        document.body.classList.remove('idle-hide');
+        clearTimeout(idleTimer);
+        if (isPlaying) {
+            idleTimer = setTimeout(() => {
+                if (document.body.classList.contains('tv-fullscreen') && isPlaying) {
+                    document.body.classList.add('idle-hide');
+                }
+            }, 3500);
+        }
+    }
+
+    ['mousemove', 'touchstart', 'click'].forEach(evt => {
+        document.addEventListener(evt, resetIdleTimer, { passive: true });
+    });
+
+    // จับเหตุการณ์เมื่อผู้ใช้กด Esc ออกจาก Fullscreen ของเบราว์เซอร์
+    document.addEventListener('fullscreenchange', () => {
+        if (!document.fullscreenElement) exitTVMode();
+    });
+    document.addEventListener('webkitfullscreenchange', () => {
+        if (!document.webkitFullscreenElement) exitTVMode();
+    });
+
+    // คีย์ลัดสำหรับคุมหน้าเวที / โปรเจคเตอร์
+    document.addEventListener('keydown', (e) => {
+        if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+        if (e.key.toLowerCase() === 'f') {
+            e.preventDefault();
+            toggleFullscreen();
+        } else if (e.code === 'Space' && document.getElementById('playerView').style.display === 'block') {
+            e.preventDefault();
+            if (isSyncMode) {
+                recordNextSync();
+            } else {
+                togglePlay();
+            }
+        }
+    });
+
     // ================= เครื่องมือซิงค์เวลา (Timestamp Sync) =================
     function toggleSyncMode() {
         isSyncMode = !isSyncMode;
@@ -1122,26 +1301,32 @@
     }
 
     function changeFontSize(delta) {
-        fontScale = Math.min(Math.max(0.8, fontScale + delta), 1.8);
+        fontScale = Math.min(Math.max(0.8, fontScale + delta), 2.2);
         document.documentElement.style.setProperty('--font-scale', fontScale);
     }
 
     function toggleMeaning() {
         const stage = document.getElementById('lyricsStage');
         const btn = document.getElementById('meaningBtn');
+        const fsBtn = document.getElementById('fsMeaningBtn');
         stage.classList.toggle('hide-meaning');
-        btn.textContent = stage.classList.contains('hide-meaning') ? 'แสดงคำแปล' : 'ซ่อนคำแปล';
+        const label = stage.classList.contains('hide-meaning') ? 'แสดงคำแปล' : 'ซ่อนคำแปล';
+        btn.textContent = label;
+        if (fsBtn) fsBtn.textContent = label;
     }
 
     function toggleTheme() {
         const body = document.body;
         const btn = document.getElementById('themeBtn');
+        const fsBtn = document.getElementById('fsThemeBtn');
         if (body.getAttribute('data-theme') === 'dark') {
             body.removeAttribute('data-theme');
             btn.textContent = '🌙';
+            if (fsBtn) fsBtn.textContent = '🌙';
         } else {
             body.setAttribute('data-theme', 'dark');
             btn.textContent = '☀️';
+            if (fsBtn) fsBtn.textContent = '☀️';
         }
     }
 
